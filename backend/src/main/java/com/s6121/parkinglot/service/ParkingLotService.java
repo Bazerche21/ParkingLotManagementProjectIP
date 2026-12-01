@@ -1,0 +1,127 @@
+package com.s6121.parkinglot.service;
+
+import com.s6121.parkinglot.exception.BusinessException;
+import com.s6121.parkinglot.model.dto.request.CheckInRequest;
+import com.s6121.parkinglot.model.dto.request.CreateLotRequest;
+import com.s6121.parkinglot.model.dto.response.LotResponse;
+import com.s6121.parkinglot.model.dto.response.SessionResponse;
+import com.s6121.parkinglot.model.entity.LotCapacity;
+import com.s6121.parkinglot.model.entity.ParkingLot;
+import com.s6121.parkinglot.model.entity.ParkingSession;
+import com.s6121.parkinglot.model.enums.SessionStatus;
+import com.s6121.parkinglot.model.enums.VehicleType;
+import com.s6121.parkinglot.repository.LotCapacityRepository;
+import com.s6121.parkinglot.repository.ParkingLotRepository;
+import com.s6121.parkinglot.repository.ParkingSessionRepository;
+import com.s6121.parkinglot.exception.NotFoundException;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@Service
+public class ParkingLotService {
+
+    private final ParkingLotRepository parkingLotRepository;
+    private final LotCapacityRepository lotCapacityRepository;
+    private final ParkingSessionRepository parkingSessionRepository;
+    private final AuditService auditService;
+
+    public ParkingLotService ( ParkingLotRepository parkingLotRepository, LotCapacityRepository lotCapacityRepository, ParkingSessionRepository parkingSessionRepository, AuditService auditService ) {
+        this.parkingLotRepository = parkingLotRepository;
+        this.lotCapacityRepository = lotCapacityRepository;
+        this.parkingSessionRepository = parkingSessionRepository;
+        this.auditService = auditService;
+    }
+
+    @Transactional
+    public LotResponse createLot( CreateLotRequest request ){
+        ParkingLot lot = new ParkingLot();
+        lot.setName(request.getName());
+        lot = parkingLotRepository.save(lot);
+
+        saveCapacity(lot, VehicleType.REGULAR, request.getRegularCapacity());
+        saveCapacity(lot, VehicleType.HANDICAPPED, request.getHandicappedCapacity());
+        saveCapacity(lot, VehicleType.EV, request.getEvCapacity());
+
+        auditService.log("CREATE", "ParkingLot", lot.getId());
+
+        return toResponse(lot, request.getRegularCapacity(), request.getHandicappedCapacity(), request.getEvCapacity());
+
+    }
+
+    private void saveCapacity(ParkingLot lot, VehicleType type, Integer capacity){
+        LotCapacity lc = new LotCapacity();
+        lc.setLot(lot);
+        lc.setVehicleType(type);
+        lc.setCapacity(capacity);
+        lotCapacityRepository.save(lc);
+    }
+
+    @Transactional
+    public SessionResponse checkIn(Long lotId, CheckInRequest request){
+        ParkingLot lot = parkingLotRepository.findById(lotId)
+                .orElseThrow(() -> new NotFoundException("Parking lot not found with id: " + lotId));
+
+        Integer capacity = lotCapacityRepository.findCapacity(lotId, request.getVehicleType());
+        if(capacity == null){
+            throw new BusinessException(("No capacity configured for vehicle type: " + request.getVehicleType()));
+        }
+
+        Long occupied = parkingSessionRepository.countActiveSessions(lotId, request.getVehicleType());
+
+        if(occupied >= capacity){
+            throw new BusinessException(("Parking type full: " + request.getVehicleType() + "(capacity " + capacity + ", occupied: " + occupied + ")"));
+        }
+
+        ParkingSession session = new ParkingSession();
+        session.setLot(lot);
+        session.setVehicleType(request.getVehicleType());
+        session.setLicencePlate(request.getLicensePlate());
+        session.setCheckInAt(request.getCheckInAt());
+        session.setStatus(SessionStatus.ACTIVE);
+
+        session = parkingSessionRepository.save(session);
+        auditService.log("CHECK_IN", "ParkingSession", session.getId());
+
+        return toSessionResponse(session);
+    }
+
+    public Map<String, Long> getOccupancy(Long lotId){
+        if(!parkingLotRepository.existsById(lotId)){
+            throw new NotFoundException("Parking lot not found with id: " + lotId);
+        }
+        Map<String, Long> occupancy = new HashMap<>();
+        for(VehicleType type: VehicleType.values()){
+            Long count = parkingSessionRepository.countActiveSessions(lotId, type);
+            occupancy.put(type.name(), count);
+        }
+        return occupancy;
+    }
+
+    private LotResponse toResponse(ParkingLot lot, Integer regular, Integer handicapped, Integer ev){
+        LotResponse r = new LotResponse();
+        r.setId(lot.getId());
+        r.setName(lot.getName());
+        r.setRegularCapacity(regular);
+        r.setHandicappedCapacity(handicapped);
+        r.setEvCapacity(ev);
+        return r;
+    }
+
+    private SessionResponse toSessionResponse(ParkingSession s){
+        SessionResponse r = new SessionResponse();
+        r.setId(s.getId());
+        r.setLotId(s.getLot().getId());
+        r.setLotName(s.getLot().getName());
+        r.setVehicleType(s.getVehicleType());
+        r.setLicensePlate(s.getLicencePlate());
+        r.setCheckInAt(s.getCheckInAt());
+        r.setCheckOutAt(s.getCheckOutAt());
+        r.setTotalFee(s.getTotalFee());
+        r.setStatus(s.getStatus());
+        return r;
+    }
+}
