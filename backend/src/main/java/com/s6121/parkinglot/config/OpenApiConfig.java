@@ -18,12 +18,12 @@ public class OpenApiConfig {
                         .title("Parking Lot Management API")
                         .version("1.0.0")
                         .description("A live parking lot management system with check-in/check-out, capacity enforcement, fee calculation, and reporting."))
-                .addSecurityItem(new SecurityRequirement().addList("X-API-Key"))
+                .addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
                 .components(new Components()
-                        .addSecuritySchemes("X-API-Key",
+                        .addSecuritySchemes("bearerAuth",
                                 new SecurityScheme()
-                                        .type(SecurityScheme.Type.APIKEY)
-                                        .in(SecurityScheme.In.HEADER)
-                                        .name("X-API-Key")));
+                                        .type(SecurityScheme.Type.HTTP)
+                                        .scheme("bearer")
+                                        .bearerFormat("JWT")));
     }
 }
