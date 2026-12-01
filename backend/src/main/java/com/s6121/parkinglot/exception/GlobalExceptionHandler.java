@@ -1,6 +1,5 @@
 package com.s6121.parkinglot.exception;
 
-import org.springframework.data.crossstore.ChangeSetPersister;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -23,8 +22,8 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(409).body(body);
     }
 
-    @ExceptionHandler(ChangeSetPersister.NotFoundException.class)
-    public ResponseEntity<?> handleNotFound( ChangeSetPersister.NotFoundException ex){
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<?> handleNotFound(NotFoundException ex) {
         Map<String, String> body = new HashMap<>();
         body.put("message", ex.getMessage());
         return ResponseEntity.status(404).body(body);

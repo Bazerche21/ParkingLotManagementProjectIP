@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -50,6 +51,20 @@ public class ParkingLotService {
 
         return toResponse(lot, request.getRegularCapacity(), request.getHandicappedCapacity(), request.getEvCapacity());
 
+    }
+
+    @Transactional(readOnly = true)
+    public List<LotResponse> getLots() {
+        return parkingLotRepository.findAllByDeletedAtIsNull().stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public LotResponse getLot(Long lotId) {
+        ParkingLot lot = parkingLotRepository.findByIdAndDeletedAtIsNull(lotId)
+                .orElseThrow(() -> new NotFoundException("Parking lot not found with id: " + lotId));
+        return toResponse(lot);
     }
 
     private void saveCapacity(ParkingLot lot, VehicleType type, Integer capacity){
@@ -99,6 +114,20 @@ public class ParkingLotService {
             occupancy.put(type.name(), count);
         }
         return occupancy;
+    }
+
+    private LotResponse toResponse(ParkingLot lot) {
+        Integer regular = null;
+        Integer handicapped = null;
+        Integer ev = null;
+        for (LotCapacity capacity : lotCapacityRepository.findByLotId(lot.getId())) {
+            switch (capacity.getVehicleType()) {
+                case REGULAR -> regular = capacity.getCapacity();
+                case HANDICAPPED -> handicapped = capacity.getCapacity();
+                case EV -> ev = capacity.getCapacity();
+            }
+        }
+        return toResponse(lot, regular, handicapped, ev);
     }
 
     private LotResponse toResponse(ParkingLot lot, Integer regular, Integer handicapped, Integer ev){

@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.util.List;
 
 @RestController
 @RequestMapping("/lots")
@@ -24,6 +25,18 @@ public class LotController {
 
     public LotController(ParkingLotService parkingLotService) {
         this.parkingLotService = parkingLotService;
+    }
+
+    @GetMapping
+    @Operation(summary = "List active parking lots")
+    public ResponseEntity<List<LotResponse>> getLots() {
+        return ResponseEntity.ok(parkingLotService.getLots());
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Get a parking lot and its capacities")
+    public ResponseEntity<LotResponse> getLot(@PathVariable Long id) {
+        return ResponseEntity.ok(parkingLotService.getLot(id));
     }
 
     @PostMapping
