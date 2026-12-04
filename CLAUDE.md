@@ -72,9 +72,9 @@ an older polling response overwrite newer data (sequence numbers or timestamps).
 - Work in **small steps**: one feature or fix per step, each ending in a working app.
 - **Explain every change** in plain language: what, why, and alternatives you rejected. I
   must be able to explain all code at the defense.
-- Propose a commit message per step (Conventional Commits, e.g.
-  `feat(auth): add login page with reactive form validation`). Don't commit or push unless
-  I ask.
+- Propose a commit message per step: a short, plain title starting with a capital verb
+  and no prefixes (e.g. `Add login page with reactive form validation`). No
+  `Co-Authored-By` lines. Don't commit or push unless I ask.
 - Don't add libraries or big refactors without asking first.
 - Never commit secrets (`JWT_SECRET`, database URLs/passwords, account passwords); they
   belong in environment variables.
