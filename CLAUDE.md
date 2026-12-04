@@ -25,8 +25,8 @@ observations.
 Auth: `POST /auth/login` → JWT; send `Authorization: Bearer <token>`. Roles:
 - **ATTENDANT**: `GET /lots`, `GET /lots/{id}`, `GET /lots/{id}/occupancy`,
   `POST /lots/{id}/check-in`, `GET /sessions` (filters + pagination), `GET /sessions/{id}`,
-  `PATCH /sessions/{id}/check-out`
-- **MANAGER**: everything above, plus `POST /lots`, `GET|POST /rates`,
+  `PATCH /sessions/{id}/check-out`, `GET /rates` (for the checkout fee preview)
+- **MANAGER**: everything above, plus `POST /lots`, `POST /rates`,
   `GET /reports/daily-revenue`, `GET /audit-logs`, `DELETE /sessions/{id}`
 
 Vehicle types: `REGULAR`, `HANDICAPPED`, `EV`. Session status: `ACTIVE` / closed.

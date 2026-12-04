@@ -79,9 +79,27 @@ class AuthSecurityIntegrationTest {
     void attendantCannotAccessManagerRoutes() throws Exception {
         String token = login("attendant-test", "attendant-password");
 
-        mockMvc.perform(get("/rates").header("Authorization", "Bearer " + token))
+        mockMvc.perform(post("/rates")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"vehicleType\":\"REGULAR\",\"hourlyRate\":1.50}"))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.message").exists());
+
+        mockMvc.perform(get("/reports/daily-revenue")
+                        .param("start", "2026-12-01T00:00:00Z")
+                        .param("end", "2026-12-02T00:00:00Z")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").exists());
+    }
+
+    @Test
+    void attendantCanReadRatesForFeePreview() throws Exception {
+        String token = login("attendant-test", "attendant-password");
+
+        mockMvc.perform(get("/rates").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
     }
 
     @Test

@@ -126,6 +126,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/lots/*/check-in").hasAnyRole("ATTENDANT", "MANAGER")
                         .requestMatchers(HttpMethod.PATCH, "/sessions/*/check-out").hasAnyRole("ATTENDANT", "MANAGER")
                         .requestMatchers(HttpMethod.GET, "/lots/**", "/sessions/**").hasAnyRole("ATTENDANT", "MANAGER")
+                        // Attendants need to read rates for the checkout fee preview; changing them stays manager-only.
+                        .requestMatchers(HttpMethod.GET, "/rates").hasAnyRole("ATTENDANT", "MANAGER")
                         .requestMatchers("/rates/**", "/reports/**", "/audit-logs/**").hasRole("MANAGER")
                         .requestMatchers(HttpMethod.DELETE, "/sessions/**").hasRole("MANAGER")
                         .requestMatchers(HttpMethod.POST, "/lots/**").hasRole("MANAGER")
