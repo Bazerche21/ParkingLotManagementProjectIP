@@ -15,7 +15,7 @@ observations.
 
 ## Repository layout
 
-- `backend/` — Spring Boot 3 API, Java 21, Maven (`backend\mvnw.cmd test`, `spring-boot:run`)
+- `backend/` — Spring Boot 3 API, Java 17, Maven (`backend\mvnw.cmd test`, `spring-boot:run`)
 - `frontend/` — Angular 20 standalone app (`npm start`, `npm test`, `npm run build`)
 - `render.yaml` — Render deployment of the API; database is Neon PostgreSQL
 - `DEVLOG.md` — development log; `README.md` — setup and AI tools used
