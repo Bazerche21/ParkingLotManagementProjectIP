@@ -51,3 +51,17 @@
 - Tests failed on my laptop with `release version 21 not supported`: the project used
   Java 21 but my machine has JDK 17. The code doesn't need Java 21 features, so I switched
   the project and Dockerfile to Java 17 instead of installing a second JDK. 19 tests pass.
+- Replaced the Angular starter page with my own app layout (header, skip link, main
+  area) and added environment files, so production builds call the Render API and
+  `ng serve` calls `localhost:8080`.
+- Answering "No" to Angular's analytics question changed `angular.json`; committed it so
+  the prompt doesn't come back.
+- Deployed the frontend on Netlify (base directory `frontend`, publish
+  `frontend/dist/frontend/browser`). Netlify didn't detect the Angular app in the
+  subfolder, so I configured it manually. The site was private by default; switched it to
+  public. Checked that a deep link like `/lots/3` loads the app (SPA fallback via
+  `_redirects`) and set `FRONTEND_ORIGIN` on Render for CORS.
+- Chose the real parking lot: Parking Asnom 174 (Aerodrom), the residential lot where I
+  park every day. 96 spaces, open 24/7, free. Started a counting sheet; occupancy for
+  Nov 23 – Dec 7 is recorded from parking there daily. Typical pattern: weekdays it
+  empties from 07:30–08:00 and is full by about 19:00; later on Friday and Saturday.

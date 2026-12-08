@@ -19,8 +19,16 @@ arrivals and departures for that weekday and hour. If it is not likely to fill u
 says so. All times follow local time in North Macedonia (Europe/Skopje), including the
 daylight-saving changes.
 
-The data is modelled on a real parking lot, which is not chosen yet. The app only shows
-what was actually entered. It contains no invented occupancy numbers or sample data.
+The data is modelled on a real parking lot: **Parking Asnom 174** in Aerodrom, Skopje, a
+residential lot where I park every day. It has 96 spaces (90 regular, 4 handicapped,
+2 EV charging) and is open 24/7. The lot is free, so the hourly rates in the app are
+example values. Occupancy is recorded in a counting sheet (date, time, occupied spaces
+per type), and the seed data is built from those recordings, not invented.
+
+## Live links
+
+- Frontend: https://parkinglotmanagementprojectip.netlify.app
+- API: https://parking-lot-api-sjrh.onrender.com (documentation at `/swagger-ui.html`)
 
 ## How it is built
 
@@ -33,14 +41,14 @@ The free Render plan puts the server to sleep when nobody uses it, so the app sh
 
 ## Status
 
-The backend API and its deployment setup are done. The frontend is at its starting point.
-The first milestone (December 14) adds login, the lot pages with live occupancy, and
+The backend API is deployed on Render with a Neon database. The frontend app layout is
+deployed on Netlify; every push to `main` redeploys both. The first milestone (December 14) adds login, the lot pages with live occupancy, and
 check-in/check-out. The final version (December 27) adds the sessions page, analytics,
 revenue reports and rate management.
 
 ## Running it
 
-- **Backend:** set `JWT_SECRET` (at least 32 characters), `ATTENDANT_PASSWORD` and
+- **Backend:** needs Java 17. Set `JWT_SECRET` (at least 32 characters), `ATTENDANT_PASSWORD` and
   `MANAGER_PASSWORD` as environment variables, then run `backend\mvnw.cmd spring-boot:run`.
   Without `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` it uses an in-memory database. The
   API documentation is at `/swagger-ui.html`. Deployment to Render is described in
