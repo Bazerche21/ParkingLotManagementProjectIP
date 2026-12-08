@@ -9,6 +9,7 @@ import com.s6121.parkinglot.model.entity.Rate;
 import com.s6121.parkinglot.model.enums.SessionStatus;
 import com.s6121.parkinglot.model.enums.VehicleType;
 import com.s6121.parkinglot.repository.ParkingSessionRepository;
+import com.s6121.parkinglot.repository.ParkingSessionSpecifications;
 import com.s6121.parkinglot.repository.RateRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -90,7 +91,9 @@ public class ParkingSessionService {
     public Page<SessionResponse> getSessions(Long lotId, VehicleType vehicleType,
                                              OffsetDateTime startDate, OffsetDateTime endDate,
                                                 Pageable pageable ){
-        return sessionRepository.findAllFiltered(lotId, vehicleType, startDate, endDate, pageable)
+        return sessionRepository.findAll(
+                        ParkingSessionSpecifications.filtered(lotId, vehicleType, startDate, endDate),
+                        pageable)
                 .map(this::toResponse);
     }
 
