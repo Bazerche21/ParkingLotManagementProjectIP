@@ -25,3 +25,29 @@
   signals instead of NgRx, tested analytics functions, no secrets in git).
 - AI tool: Claude Code from today on.
 - Still open: choose the parking lot and start counts; deploy the API on Neon + Render.
+
+## 2026-12-04 — Rates for attendants
+
+- Found that attendants got 403 on `GET /rates`, but the planned checkout fee preview (an
+  attendant feature) needs the rates. Allowed reading rates for both roles; changing rates
+  stays manager-only. Updated the test that expected 403 and added one for the new rule.
+
+## 2026-12-07 — Backend deployed (Neon + Render)
+
+- Created a free Neon PostgreSQL database (Frankfurt, no expiry) and deployed the API on
+  Render with `render.yaml` and Docker. API: https://parking-lot-api-sjrh.onrender.com
+- First deploy failed: `URL must start with 'jdbc'`. I had pasted Neon's `postgresql://`
+  string; Java needs `jdbc:postgresql://`, with user and password as separate variables.
+- The PowerShell command for `JWT_SECRET` (suggested by AI, also in the README) failed on
+  Windows PowerShell 5.1 because `RandomNumberGenerator.GetBytes(32)` only exists in newer
+  .NET. Used `RandomNumberGenerator.Create().GetBytes($b)` instead.
+- Login worked in Swagger, but `GET /sessions` returned 500 on Neon: "could not determine
+  data type of parameter". The `(:param IS NULL OR ...)` query worked on H2, so the tests
+  passed, but PostgreSQL can't type a null parameter. Replaced it with a JPA Specification
+  that only adds the filters that were given, and added filter tests.
+
+## 2026-12-08 — Java version
+
+- Tests failed on my laptop with `release version 21 not supported`: the project used
+  Java 21 but my machine has JDK 17. The code doesn't need Java 21 features, so I switched
+  the project and Dockerfile to Java 17 instead of installing a second JDK. 19 tests pass.
