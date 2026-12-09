@@ -120,6 +120,25 @@ describe('LoginPage', () => {
     expect(page().querySelector('[role="alert"]')?.textContent).toContain('Cannot reach the server');
   });
 
+  it('shows and hides the password with the eye button', () => {
+    setUp();
+    const password = page().querySelector<HTMLInputElement>('#password')!;
+    const toggle = page().querySelector<HTMLButtonElement>('.toggle-password')!;
+    expect(password.type).toBe('password');
+    expect(toggle.getAttribute('aria-label')).toBe('Show password');
+
+    toggle.click();
+    fixture.detectChanges();
+    expect(password.type).toBe('text');
+    expect(toggle.getAttribute('aria-label')).toBe('Hide password');
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+
+    toggle.click();
+    fixture.detectChanges();
+    expect(password.type).toBe('password');
+    expect(auth.login).not.toHaveBeenCalled();
+  });
+
   it('disables the button while signing in and explains a slow server', fakeAsync(() => {
     setUp();
     const pending = new Subject<LoginResponse>();

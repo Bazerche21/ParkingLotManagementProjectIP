@@ -25,6 +25,7 @@ export class LoginPage implements OnDestroy {
   });
 
   protected readonly submitting = signal(false);
+  protected readonly passwordVisible = signal(false);
   protected readonly serverIsSlow = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
 
@@ -51,6 +52,10 @@ export class LoginPage implements OnDestroy {
         next: () => this.router.navigateByUrl(this.returnUrl()),
         error: (error: HttpErrorResponse) => this.errorMessage.set(messageFor(error)),
       });
+  }
+
+  protected togglePasswordVisible(): void {
+    this.passwordVisible.update((visible) => !visible);
   }
 
   protected showError(field: 'username' | 'password'): boolean {

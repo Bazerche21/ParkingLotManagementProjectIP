@@ -20,14 +20,37 @@
 
     <div class="field">
       <label for="password">Password</label>
-      <input
-        id="password"
-        type="password"
-        formControlName="password"
-        autocomplete="current-password"
-        [attr.aria-invalid]="showError('password')"
-        [attr.aria-describedby]="showError('password') ? 'password-error' : null"
-      />
+      <div class="password-input">
+        <input
+          id="password"
+          [type]="passwordVisible() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="current-password"
+          [attr.aria-invalid]="showError('password')"
+          [attr.aria-describedby]="showError('password') ? 'password-error' : null"
+        />
+        <button
+          type="button"
+          class="toggle-password"
+          aria-controls="password"
+          [attr.aria-pressed]="passwordVisible()"
+          [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+          (click)="togglePasswordVisible()"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"
+            />
+            <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2" />
+            @if (passwordVisible()) {
+              <line x1="3" y1="3" x2="21" y2="21" stroke="currentColor" stroke-width="2" />
+            }
+          </svg>
+        </button>
+      </div>
       @if (showError('password')) {
         <p id="password-error" class="field-error">Enter your password.</p>
       }
