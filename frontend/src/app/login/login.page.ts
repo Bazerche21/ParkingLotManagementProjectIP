@@ -28,6 +28,8 @@ export class LoginPage implements OnDestroy {
   protected readonly passwordVisible = signal(false);
   protected readonly serverIsSlow = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
+  protected readonly sessionExpired =
+    this.route.snapshot.queryParamMap.get('reason') === 'expired';
 
   private slowServerTimer: ReturnType<typeof setTimeout> | undefined;
 

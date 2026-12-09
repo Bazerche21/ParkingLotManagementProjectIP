@@ -18,7 +18,7 @@ describe('LoginPage', () => {
   let auth: jasmine.SpyObj<AuthService>;
   let router: Router;
 
-  function setUp(returnUrl: string | null = null): void {
+  function setUp(returnUrl: string | null = null, reason: string | null = null): void {
     auth = jasmine.createSpyObj<AuthService>('AuthService', ['login']);
     TestBed.configureTestingModule({
       imports: [LoginPage],
@@ -28,7 +28,12 @@ describe('LoginPage', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            snapshot: { queryParamMap: convertToParamMap(returnUrl ? { returnUrl } : {}) },
+            snapshot: {
+              queryParamMap: convertToParamMap({
+                ...(returnUrl ? { returnUrl } : {}),
+                ...(reason ? { reason } : {}),
+              }),
+            },
           },
         },
       ],
@@ -97,6 +102,12 @@ describe('LoginPage', () => {
     submit();
 
     expect(router.navigateByUrl).toHaveBeenCalledWith('/');
+  });
+
+  it('explains that the session expired', () => {
+    setUp('/lots/3', 'expired');
+
+    expect(page().querySelector('.info')?.textContent).toContain('Your session has expired');
   });
 
   it('says so when the username or password is wrong', () => {

@@ -17,6 +17,13 @@ h1 {
   color: var(--color-muted);
 }
 
+.info {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  background: #ddf4ff;
+  border-radius: var(--radius);
+}
+
 .field {
   display: flex;
   flex-direction: column;

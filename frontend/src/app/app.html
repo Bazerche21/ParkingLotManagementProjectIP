@@ -4,6 +4,13 @@
   <span class="app-name">Parking Dashboard</span>
 </header>
 
+@if (notice.message(); as message) {
+  <div class="notice" role="alert">
+    <p>{{ message }}</p>
+    <button type="button" (click)="notice.dismiss()" aria-label="Dismiss message">×</button>
+  </div>
+}
+
 <main id="main" class="app-main" tabindex="-1">
   <router-outlet />
 </main>

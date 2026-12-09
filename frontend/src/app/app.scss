@@ -18,6 +18,31 @@
   font-weight: 600;
 }
 
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  color: var(--color-text);
+  background: #fff4e5;
+  border-bottom: 1px solid #f5c26b;
+}
+
+.notice p {
+  margin: 0;
+}
+
+.notice button {
+  padding: 0 0.5rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
 .app-main {
   flex: 1;
   width: 100%;
