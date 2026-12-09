@@ -65,3 +65,28 @@
   park every day. 96 spaces, open 24/7, free. Started a counting sheet; occupancy for
   Nov 23 – Dec 7 is recorded from parking there daily. Typical pattern: weekdays it
   empties from 07:30–08:00 and is full by about 19:00; later on Friday and Saturday.
+
+## 2026-12-09 — Login, session and errors
+
+- `AuthService` (started yesterday evening): the signed-in user lives in one signal, with
+  `isLoggedIn` and `role` derived from it, and in localStorage so a refresh keeps the
+  session. An expired or malformed stored session counts as signed out. Rejected decoding
+  the JWT in the browser, because the login response already has the role and expiry,
+  and rejected a `BehaviorSubject`, because I chose signals for state.
+- Login page: reactive form with required fields, labelled inputs and errors announced to
+  screen readers. After 5 seconds without an answer it says the server is waking up
+  (Render's free plan sleeps). Added a show/hide password button.
+- After signing in, the page goes back to `returnUrl`, but only to paths inside the app:
+  a link like `?returnUrl=//other-site.com` would otherwise send users to another site
+  (open redirect). Added a test for it.
+- `npm test` showed all tests passing, then "Some of your tests did a full page reload"
+  and "Chrome crashed". It was the visible Chrome window that Karma opens in watch mode
+  crashing, not my tests: `npm test -- --watch=false --browsers=ChromeHeadless` runs
+  cleanly, so I use that now.
+- Auth interceptor: adds `Authorization: Bearer <token>` to requests to our API only (never
+  to other hosts, and not to the login request). A 401 signs out and goes to the login
+  page with "session expired" and a return address; a 403 keeps the user signed in and
+  shows "You don't have access" in a banner. A 401 from the login request itself is left
+  to the login page, where it means a wrong password.
+- The AI assistant couldn't run the Karma tests in its own environment, so I run them on
+  my laptop before each commit.
