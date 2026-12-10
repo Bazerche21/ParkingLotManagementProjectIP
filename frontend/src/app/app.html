@@ -1,7 +1,33 @@
 <a class="skip-link" href="#main">Skip to main content</a>
 
 <header class="app-header">
-  <span class="app-name">Parking Dashboard</span>
+  <a class="app-name" routerLink="/">Parking Dashboard</a>
+
+  @if (auth.currentUser(); as user) {
+    <nav class="app-nav" aria-label="Main">
+      <ul>
+        @for (item of navItems(); track item.path) {
+          <li>
+            <a
+              [routerLink]="item.path"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+              ariaCurrentWhenActive="page"
+              >{{ item.label }}</a
+            >
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <div class="app-user">
+      <span>
+        {{ user.username }}
+        <span class="app-role">{{ user.role === 'MANAGER' ? 'Manager' : 'Attendant' }}</span>
+      </span>
+      <button type="button" (click)="signOut()">Sign out</button>
+    </div>
+  }
 </header>
 
 @if (notice.message(); as message) {

@@ -1,21 +1,74 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { App } from './app';
+import { AuthSession, UserRole } from './auth/auth.models';
+import { AuthService } from './auth/auth.service';
 import { NoticeService } from './notice/notice.service';
 
 describe('App', () => {
+  const currentUser = signal<AuthSession | null>(null);
+  const role = signal<UserRole | null>(null);
+  let logout: jasmine.Spy;
+
+  function signInAs(userRole: UserRole): void {
+    currentUser.set({
+      token: 'jwt-token',
+      username: userRole.toLowerCase(),
+      role: userRole,
+      expiresAt: '2026-12-10T15:00:00Z',
+    });
+    role.set(userRole);
+  }
+
   beforeEach(async () => {
+    currentUser.set(null);
+    role.set(null);
+    logout = jasmine.createSpy('logout');
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { currentUser, role, logout } },
+      ],
     }).compileComponents();
   });
 
-  it('shows the app name in the header', () => {
+  function render(): HTMLElement {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('header')?.textContent).toContain('Parking Dashboard');
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('shows the app name in the header', () => {
+    expect(render().querySelector('header')?.textContent).toContain('Parking Dashboard');
+  });
+
+  it('shows no menu or user while signed out', () => {
+    const page = render();
+    expect(page.querySelector('nav')).toBeNull();
+    expect(page.querySelector('.app-user')).toBeNull();
+  });
+
+  it('shows the menu, the user and their role once signed in', () => {
+    signInAs('ATTENDANT');
+    const page = render();
+
+    expect(page.querySelector('nav[aria-label="Main"]')?.textContent).toContain('Home');
+    expect(page.querySelector('.app-user')?.textContent).toContain('attendant');
+    expect(page.querySelector('.app-role')?.textContent).toContain('Attendant');
+  });
+
+  it('signs out and goes to the login page', () => {
+    signInAs('MANAGER');
+    const router = TestBed.inject(Router);
+    spyOn(router, 'navigateByUrl').and.resolveTo(true);
+    const page = render();
+
+    page.querySelector<HTMLButtonElement>('.app-user button')!.click();
+
+    expect(logout).toHaveBeenCalled();
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/login');
   });
 
   it('shows an app-wide notice that can be dismissed', () => {
@@ -31,11 +84,8 @@ describe('App', () => {
   });
 
   it('has a main landmark that the skip link points to', () => {
-    const fixture = TestBed.createComponent(App);
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    const skipLink = compiled.querySelector('a.skip-link');
-    expect(skipLink?.getAttribute('href')).toBe('#main');
-    expect(compiled.querySelector('main#main')).toBeTruthy();
+    const page = render();
+    expect(page.querySelector('a.skip-link')?.getAttribute('href')).toBe('#main');
+    expect(page.querySelector('main#main')).toBeTruthy();
   });
 });

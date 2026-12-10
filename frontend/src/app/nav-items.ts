@@ -1,0 +1,16 @@
+import { UserRole } from './auth/auth.models';
+
+export interface NavItem {
+  label: string;
+  path: string;
+  /** Roles that see this link. Keep in line with the route's guard. */
+  roles: UserRole[];
+}
+
+export const NAV_ITEMS: NavItem[] = [
+  { label: 'Home', path: '/', roles: ['ATTENDANT', 'MANAGER'] },
+];
+
+export function navItemsFor(role: UserRole | null, items: NavItem[] = NAV_ITEMS): NavItem[] {
+  return role ? items.filter((item) => item.roles.includes(role)) : [];
+}
