@@ -23,4 +23,19 @@ describe('LotsService', () => {
     expect(lots?.length).toBe(1);
     http.verify();
   });
+
+  it('loads one lot and its occupancy', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const service = TestBed.inject(LotsService);
+
+    service.getLot(1).subscribe();
+    service.getOccupancy(1).subscribe();
+
+    http.expectOne(`${environment.apiUrl}/lots/1`).flush({});
+    http.expectOne(`${environment.apiUrl}/lots/1/occupancy`).flush({ REGULAR: 0, HANDICAPPED: 0, EV: 0 });
+    http.verify();
+  });
 });

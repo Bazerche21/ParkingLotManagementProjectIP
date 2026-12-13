@@ -1,0 +1,37 @@
+<p class="back"><a routerLink="/">← All lots</a></p>
+
+@switch (state()) {
+  @case ('loading') {
+    <p class="state" role="status">Loading the lot…</p>
+  }
+  @case ('not-found') {
+    <div class="state" role="alert">
+      <h1>Lot not found</h1>
+      <p>This parking lot does not exist or has been removed.</p>
+    </div>
+  }
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>The lot could not be loaded. Please try again.</p>
+      <button type="button" (click)="load()">Try again</button>
+    </div>
+  }
+  @case ('loaded') {
+    @if (lot(); as lot) {
+      <section aria-labelledby="lot-title">
+        <h1 id="lot-title">{{ lot.name }}</h1>
+        <p class="summary">
+          <strong>{{ totalOccupied() }}</strong> of {{ totalSpaces() }} spaces occupied ·
+          {{ totalSpaces() - totalOccupied() }} free
+        </p>
+
+        <div class="panel">
+          <h2>Occupancy</h2>
+          @for (row of rows(); track row.type) {
+            <app-occupancy-bar [label]="row.label" [occupied]="row.occupied" [capacity]="row.capacity" />
+          }
+        </div>
+      </section>
+    }
+  }
+}
