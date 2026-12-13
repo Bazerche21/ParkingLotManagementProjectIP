@@ -1,0 +1,50 @@
+<h2 id="parked-title">Parked now</h2>
+
+@if (lastCheckOut(); as closed) {
+  <p class="success" role="status">
+    {{ closed.licensePlate }} checked out · parked {{ stayOf(closed) }} · fee
+    {{ closed.totalFee | number: '1.2-2' }}
+  </p>
+}
+@if (errorMessage(); as message) {
+  <p class="form-error" role="alert">{{ message }}</p>
+}
+
+@switch (state()) {
+  @case ('loading') {
+    <p class="muted" role="status">Loading the parked cars…</p>
+  }
+  @case ('error') {
+    <div role="alert">
+      <p>The parked cars could not be loaded.</p>
+      <button type="button" class="secondary" (click)="reload()">Try again</button>
+    </div>
+  }
+  @case ('loaded') {
+    @if (sessions().length === 0) {
+      <p class="muted">No cars are parked right now.</p>
+    } @else {
+      <ul class="parked" aria-labelledby="parked-title">
+        @for (session of sessions(); track session.id) {
+          <li>
+            <div class="car">
+              <span class="plate">{{ session.licensePlate }}</span>
+              <span class="details">
+                {{ labelFor(session.vehicleType) }} · since {{ session.checkInAt | date: 'HH:mm' }} ·
+                {{ parkedFor(session) }}
+              </span>
+            </div>
+            <button
+              type="button"
+              [disabled]="checkingOutId() !== null"
+              [attr.aria-label]="'Check out ' + session.licensePlate"
+              (click)="checkOut(session)"
+            >
+              {{ checkingOutId() === session.id ? 'Checking out…' : 'Check out' }}
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  }
+}

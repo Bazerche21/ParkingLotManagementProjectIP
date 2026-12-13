@@ -1,7 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { ParkedList } from '../sessions/parked-list';
 import { ParkingSession } from '../sessions/session.models';
+import { SessionsService } from '../sessions/sessions.service';
 import { CheckInForm } from './check-in-form';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { Observable, Subject, of, throwError } from 'rxjs';
@@ -22,6 +24,7 @@ describe('LotDetailPage', () => {
   let fixture: ComponentFixture<LotDetailPage>;
   let getLot: jasmine.Spy<(id: number) => Observable<Lot>>;
   let getOccupancy: jasmine.Spy<(id: number) => Observable<Occupancy>>;
+  let getParkedSessions: jasmine.Spy<(lotId: number) => Observable<ParkingSession[]>>;
 
   function render(id: string): HTMLElement {
     TestBed.configureTestingModule({
@@ -29,6 +32,7 @@ describe('LotDetailPage', () => {
       providers: [
         provideRouter([]),
         { provide: LotsService, useValue: { getLot, getOccupancy } },
+        { provide: SessionsService, useValue: { getParkedSessions, checkOut: jasmine.createSpy('checkOut') } },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id }) } } },
       ],
     });
@@ -40,6 +44,7 @@ describe('LotDetailPage', () => {
   beforeEach(() => {
     getLot = jasmine.createSpy('getLot');
     getOccupancy = jasmine.createSpy('getOccupancy');
+    getParkedSessions = jasmine.createSpy('getParkedSessions').and.returnValue(of([]));
   });
 
   it('shows the lot with occupied and free spaces per type', () => {
@@ -152,6 +157,22 @@ describe('LotDetailPage', () => {
 
       expect(getOccupancy).toHaveBeenCalledTimes(2);
       expect(regular(page)).toContain('81');
+      expect(getParkedSessions).toHaveBeenCalledTimes(2);
+    });
+
+    it('refreshes the numbers right after a check-out', () => {
+      getLot.and.returnValue(of(ASNOM));
+      getOccupancy.and.returnValues(
+        of({ REGULAR: 81, HANDICAPPED: 0, EV: 0 }),
+        of({ REGULAR: 80, HANDICAPPED: 0, EV: 0 }),
+      );
+      const page = render('1');
+
+      const list = fixture.debugElement.query(By.directive(ParkedList)).componentInstance as ParkedList;
+      list.checkedOut.emit({ id: 7 } as ParkingSession);
+      fixture.detectChanges();
+
+      expect(regular(page)).toContain('80');
     });
 
     it('stops asking once the page is closed', fakeAsync(() => {

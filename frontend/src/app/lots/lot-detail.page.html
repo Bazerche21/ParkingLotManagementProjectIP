@@ -45,8 +45,12 @@
             <app-check-in-form
               [lotId]="lot.id"
               [options]="checkInOptions()"
-              (checkedIn)="refreshOccupancy()"
+              (checkedIn)="refresh()"
             />
+          </div>
+
+          <div class="panel">
+            <app-parked-list [lotId]="lot.id" (checkedOut)="refreshOccupancy()" />
           </div>
         </div>
       </section>

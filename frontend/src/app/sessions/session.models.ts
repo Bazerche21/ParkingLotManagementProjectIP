@@ -29,3 +29,22 @@ export interface CheckInRequest {
 export function normalizePlate(plate: string): string {
   return plate.trim().replace(/\s+/g, ' ').toUpperCase();
 }
+
+/** What PATCH /sessions/{id}/check-out expects. */
+export interface CheckOutRequest {
+  checkOutAt: string;
+}
+
+/** How long a car has been parked, for example "45 min" or "2 h 05 min". */
+export function formatDuration(from: Date, to: Date): string {
+  const minutes = Math.max(0, Math.floor((to.getTime() - from.getTime()) / 60000));
+  if (minutes < 1) {
+    return 'less than a minute';
+  }
+  if (minutes < 60) {
+    return `${minutes} min`;
+  }
+  const hours = Math.floor(minutes / 60);
+  const rest = String(minutes % 60).padStart(2, '0');
+  return `${hours} h ${rest} min`;
+}

@@ -1,9 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription, forkJoin, timer } from 'rxjs';
+import { ParkedList } from '../sessions/parked-list';
 import { LatestResponseGate } from '../shared/latest-response-gate';
 import { POLL_INTERVAL_MS } from '../shared/timing';
 import { CheckInForm, CheckInOption } from './check-in-form';
@@ -19,7 +20,7 @@ type LoadState = 'loading' | 'loaded' | 'not-found' | 'error';
  */
 @Component({
   selector: 'app-lot-detail-page',
-  imports: [RouterLink, OccupancyBar, DatePipe, CheckInForm],
+  imports: [RouterLink, OccupancyBar, DatePipe, CheckInForm, ParkedList],
   templateUrl: './lot-detail.page.html',
   styleUrl: './lot-detail.page.scss',
 })
@@ -34,6 +35,7 @@ export class LotDetailPage implements OnInit {
   protected readonly lastUpdated = signal<Date | null>(null);
   protected readonly refreshFailed = signal(false);
 
+  private readonly parkedList = viewChild(ParkedList);
   private readonly gate = new LatestResponseGate();
   private lotId = 0;
   private polling: Subscription | null = null;
@@ -127,7 +129,13 @@ export class LotDetailPage implements OnInit {
     // Stops by itself when the page is closed.
     this.polling = timer(POLL_INTERVAL_MS, POLL_INTERVAL_MS)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.refreshOccupancy());
+      .subscribe(() => this.refresh());
+  }
+
+  /** Fresh occupancy numbers and a fresh list of parked cars (on every poll and after a check-in). */
+  protected refresh(): void {
+    this.refreshOccupancy();
+    this.parkedList()?.reload();
   }
 
   private showOccupancy(occupancy: Occupancy): void {
