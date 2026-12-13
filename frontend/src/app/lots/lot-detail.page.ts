@@ -6,6 +6,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription, forkJoin, timer } from 'rxjs';
 import { LatestResponseGate } from '../shared/latest-response-gate';
 import { POLL_INTERVAL_MS } from '../shared/timing';
+import { CheckInForm, CheckInOption } from './check-in-form';
 import { Lot, Occupancy, VEHICLE_TYPES, totalCapacity } from './lot.models';
 import { LotsService } from './lots.service';
 import { OccupancyBar } from './occupancy-bar';
@@ -18,7 +19,7 @@ type LoadState = 'loading' | 'loaded' | 'not-found' | 'error';
  */
 @Component({
   selector: 'app-lot-detail-page',
-  imports: [RouterLink, OccupancyBar, DatePipe],
+  imports: [RouterLink, OccupancyBar, DatePipe, CheckInForm],
   templateUrl: './lot-detail.page.html',
   styleUrl: './lot-detail.page.scss',
 })
@@ -51,6 +52,13 @@ export class LotDetailPage implements OnInit {
       capacity: capacity(lot) ?? 0,
     }));
   });
+
+  /** The vehicle types a car can be checked in as: those the lot has spaces for. */
+  protected readonly checkInOptions = computed<CheckInOption[]>(() =>
+    this.rows()
+      .filter((row) => row.capacity > 0)
+      .map((row) => ({ type: row.type, label: row.label, isFull: row.occupied >= row.capacity })),
+  );
 
   protected readonly totalOccupied = computed(() =>
     this.rows().reduce((sum, row) => sum + row.occupied, 0),

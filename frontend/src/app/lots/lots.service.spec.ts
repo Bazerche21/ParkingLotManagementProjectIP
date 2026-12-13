@@ -38,4 +38,25 @@ describe('LotsService', () => {
     http.expectOne(`${environment.apiUrl}/lots/1/occupancy`).flush({ REGULAR: 0, HANDICAPPED: 0, EV: 0 });
     http.verify();
   });
+
+  it('checks a vehicle in with a tidy plate and the current time', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+
+    TestBed.inject(LotsService)
+      .checkIn(1, ' sk 1234  ab ', 'REGULAR', new Date('2026-12-13T15:30:00Z'))
+      .subscribe();
+
+    const request = http.expectOne(`${environment.apiUrl}/lots/1/check-in`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      licensePlate: 'SK 1234 AB',
+      vehicleType: 'REGULAR',
+      checkInAt: '2026-12-13T15:30:00.000Z',
+    });
+    request.flush({});
+    http.verify();
+  });
 });

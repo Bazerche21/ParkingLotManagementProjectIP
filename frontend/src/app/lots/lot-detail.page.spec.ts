@@ -1,5 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { ParkingSession } from '../sessions/session.models';
+import { CheckInForm } from './check-in-form';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { Observable, Subject, of, throwError } from 'rxjs';
 import { POLL_INTERVAL_MS } from '../shared/timing';
@@ -134,6 +137,22 @@ describe('LotDetailPage', () => {
 
       fixture.destroy();
     }));
+
+    it('refreshes the numbers right after a check-in', () => {
+      getLot.and.returnValue(of(ASNOM));
+      getOccupancy.and.returnValues(
+        of({ REGULAR: 80, HANDICAPPED: 0, EV: 0 }),
+        of({ REGULAR: 81, HANDICAPPED: 0, EV: 0 }),
+      );
+      const page = render('1');
+
+      const form = fixture.debugElement.query(By.directive(CheckInForm)).componentInstance as CheckInForm;
+      form.checkedIn.emit({ id: 7 } as ParkingSession);
+      fixture.detectChanges();
+
+      expect(getOccupancy).toHaveBeenCalledTimes(2);
+      expect(regular(page)).toContain('81');
+    });
 
     it('stops asking once the page is closed', fakeAsync(() => {
       getLot.and.returnValue(of(ASNOM));

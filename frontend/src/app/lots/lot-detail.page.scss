@@ -32,11 +32,17 @@ h1 {
   color: var(--color-error);
 }
 
+.panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
 .panel {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  max-width: 40rem;
   padding: 1.25rem;
   background: var(--color-surface);
   border: 1px solid var(--color-border);

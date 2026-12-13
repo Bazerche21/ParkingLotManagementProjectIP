@@ -33,11 +33,21 @@
           <p class="refresh-failed" role="status">Couldn't refresh the numbers. Retrying…</p>
         }
 
-        <div class="panel">
-          <h2>Occupancy</h2>
-          @for (row of rows(); track row.type) {
-            <app-occupancy-bar [label]="row.label" [occupied]="row.occupied" [capacity]="row.capacity" />
-          }
+        <div class="panels">
+          <div class="panel">
+            <h2>Occupancy</h2>
+            @for (row of rows(); track row.type) {
+              <app-occupancy-bar [label]="row.label" [occupied]="row.occupied" [capacity]="row.capacity" />
+            }
+          </div>
+
+          <div class="panel">
+            <app-check-in-form
+              [lotId]="lot.id"
+              [options]="checkInOptions()"
+              (checkedIn)="refreshOccupancy()"
+            />
+          </div>
         </div>
       </section>
     }

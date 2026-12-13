@@ -1,0 +1,49 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate aria-labelledby="check-in-title">
+  <h2 id="check-in-title">Check in a vehicle</h2>
+
+  <div class="field">
+    <label for="licence-plate">Licence plate</label>
+    <input
+      id="licence-plate"
+      type="text"
+      formControlName="licensePlate"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="SK 1234 AB"
+      [attr.aria-invalid]="plateError() !== null"
+      [attr.aria-describedby]="plateError() ? 'licence-plate-error' : null"
+    />
+    @if (plateError(); as message) {
+      <p id="licence-plate-error" class="field-error">{{ message }}</p>
+    }
+  </div>
+
+  <fieldset class="field">
+    <legend>Vehicle type</legend>
+    <div class="types">
+      @for (option of options(); track option.type) {
+        <label class="type" [class.full]="option.isFull">
+          <input type="radio" formControlName="vehicleType" [value]="option.type" />
+          {{ option.label }}
+          @if (option.isFull) {
+            <span class="full-tag">full</span>
+          }
+        </label>
+      }
+    </div>
+  </fieldset>
+
+  <button type="submit" [disabled]="submitting()">
+    {{ submitting() ? 'Checking in…' : 'Check in' }}
+  </button>
+
+  @if (errorMessage(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+  @if (lastCheckIn(); as session) {
+    <p class="success" role="status">
+      {{ session.licensePlate }} checked in ({{ labelFor(session.vehicleType).toLowerCase() }}) at
+      {{ session.checkInAt | date: 'HH:mm' }}.
+    </p>
+  }
+</form>
