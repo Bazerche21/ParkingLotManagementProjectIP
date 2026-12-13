@@ -69,6 +69,10 @@ export class LotDetailPage implements OnInit {
     const lot = this.lot();
     return lot ? totalCapacity(lot) : 0;
   });
+  protected readonly available = computed(() => Math.max(this.totalSpaces() - this.totalOccupied(), 0));
+  protected readonly occupancyPercent = computed(() =>
+    this.totalSpaces() > 0 ? Math.round((this.totalOccupied() / this.totalSpaces()) * 100) : 0,
+  );
 
   ngOnInit(): void {
     this.load();

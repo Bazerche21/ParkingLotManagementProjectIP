@@ -1,5 +1,8 @@
 <section aria-labelledby="lots-title">
-  <h1 id="lots-title">Parking lots</h1>
+  <header class="page-head">
+    <h1 id="lots-title">Parking lots</h1>
+    <p class="subtitle">Choose a lot to see live occupancy and check vehicles in and out.</p>
+  </header>
 
   @switch (state()) {
     @case ('loading') {
@@ -23,9 +26,16 @@
           <p class="hint">A manager can add one.</p>
         </div>
       } @else {
+        <p class="overview">
+          <span><strong>{{ lots().length }}</strong> {{ lots().length === 1 ? 'lot' : 'lots' }}</span>
+          <span><strong>{{ totalSpaces() }}</strong> spaces</span>
+          @if (knowsAllOccupancy()) {
+            <span><strong>{{ parkedNow() }}</strong> parked now</span>
+          }
+        </p>
         <ul class="lot-grid">
           @for (lot of lots(); track lot.id) {
-            <li><app-lot-card [lot]="lot" /></li>
+            <li><app-lot-card [lot]="lot" [occupied]="occupiedIn(lot)" /></li>
           }
         </ul>
       }

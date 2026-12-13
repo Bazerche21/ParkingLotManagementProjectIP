@@ -19,16 +19,38 @@
   @case ('loaded') {
     @if (lot(); as lot) {
       <section aria-labelledby="lot-title">
-        <h1 id="lot-title">{{ lot.name }}</h1>
-        <p class="summary">
-          <strong>{{ totalOccupied() }}</strong> of {{ totalSpaces() }} spaces occupied ·
-          {{ totalSpaces() - totalOccupied() }} free
-        </p>
-        <p class="updated">
-          @if (lastUpdated(); as updated) {
-            Last updated {{ updated | date: 'HH:mm:ss' }} · refreshes every 15 seconds
-          }
-        </p>
+        <div class="title-row">
+          <h1 id="lot-title">{{ lot.name }}</h1>
+          <p class="updated">
+            @if (lastUpdated(); as updated) {
+              <span class="live-dot" [class.stale]="refreshFailed()" aria-hidden="true"></span>
+              Last updated {{ updated | date: 'HH:mm:ss' }} · refreshes every 15 seconds
+            }
+          </p>
+        </div>
+
+        <dl class="stats">
+          <div class="stat stat-total">
+            <dt>Total spaces</dt>
+            <dd class="value">{{ totalSpaces() }}</dd>
+            <dd class="hint">Parking capacity</dd>
+          </div>
+          <div class="stat stat-occupied">
+            <dt>Occupied</dt>
+            <dd class="value">{{ totalOccupied() }}</dd>
+            <dd class="hint">Currently parked</dd>
+          </div>
+          <div class="stat stat-available">
+            <dt>Available</dt>
+            <dd class="value">{{ available() }}</dd>
+            <dd class="hint">Free spaces</dd>
+          </div>
+          <div class="stat stat-percent">
+            <dt>Occupancy</dt>
+            <dd class="value">{{ occupancyPercent() }}%</dd>
+            <dd class="hint">Of all spaces</dd>
+          </div>
+        </dl>
         @if (refreshFailed()) {
           <p class="refresh-failed" role="status">Couldn't refresh the numbers. Retrying…</p>
         }
@@ -49,7 +71,7 @@
             />
           </div>
 
-          <div class="panel">
+          <div class="panel wide">
             <app-parked-list [lotId]="lot.id" (checkedOut)="refreshOccupancy()" />
           </div>
         </div>

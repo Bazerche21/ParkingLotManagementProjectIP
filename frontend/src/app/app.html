@@ -1,7 +1,10 @@
 <a class="skip-link" href="#main">Skip to main content</a>
 
 <header class="app-header">
-  <a class="app-name" routerLink="/">Parking Dashboard</a>
+  <a class="app-name" routerLink="/">
+    <span class="logo" aria-hidden="true">P</span>
+    Parking Dashboard
+  </a>
 
   @if (auth.currentUser(); as user) {
     <nav class="app-nav" aria-label="Main">
@@ -22,8 +25,10 @@
 
     <div class="app-user">
       <span>
-        {{ user.username }}
-        <span class="app-role">{{ user.role === 'MANAGER' ? 'Manager' : 'Attendant' }}</span>
+        @if (showUsername()) {
+          {{ user.username }}
+        }
+        <span class="app-role">{{ roleLabel() }}</span>
       </span>
       <button type="button" (click)="signOut()">Sign out</button>
     </div>

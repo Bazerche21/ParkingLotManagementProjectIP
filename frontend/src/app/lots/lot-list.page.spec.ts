@@ -18,11 +18,12 @@ const ASNOM: Lot = {
 describe('LotListPage', () => {
   let fixture: ComponentFixture<LotListPage>;
   let getLots: jasmine.Spy<() => Observable<Lot[]>>;
+  let getOccupancy: jasmine.Spy;
 
   function render(): HTMLElement {
     TestBed.configureTestingModule({
       imports: [LotListPage],
-      providers: [provideRouter([]), { provide: LotsService, useValue: { getLots } }],
+      providers: [provideRouter([]), { provide: LotsService, useValue: { getLots, getOccupancy } }],
     });
     fixture = TestBed.createComponent(LotListPage);
     fixture.detectChanges();
@@ -31,6 +32,7 @@ describe('LotListPage', () => {
 
   beforeEach(() => {
     getLots = jasmine.createSpy('getLots');
+    getOccupancy = jasmine.createSpy('getOccupancy').and.returnValue(of({ REGULAR: 80, HANDICAPPED: 3, EV: 1 }));
   });
 
   it('shows the lots once they are loaded', () => {
@@ -40,6 +42,27 @@ describe('LotListPage', () => {
 
     expect(page.querySelectorAll('app-lot-card').length).toBe(1);
     expect(page.textContent).toContain('Parking Asnom 174');
+  });
+
+  it('shows how many cars are parked now, per lot and in total', () => {
+    getLots.and.returnValue(of([ASNOM]));
+
+    const page = render();
+
+    expect(getOccupancy).toHaveBeenCalledWith(1);
+    expect(page.querySelector('.overview')?.textContent).toContain('84 parked now');
+    expect(page.querySelector('.now-text')?.textContent).toContain('84');
+  });
+
+  it('still shows the lots when the occupancy cannot be loaded', () => {
+    getLots.and.returnValue(of([ASNOM]));
+    getOccupancy.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+
+    const page = render();
+
+    expect(page.textContent).toContain('Parking Asnom 174');
+    expect(page.querySelector('.now-text')).toBeNull();
+    expect(page.querySelector('.overview')?.textContent).not.toContain('parked now');
   });
 
   it('says so when there are no lots', () => {

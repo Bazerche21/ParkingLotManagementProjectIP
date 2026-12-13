@@ -30,8 +30,10 @@
             <div class="car">
               <span class="plate">{{ session.licensePlate }}</span>
               <span class="details">
-                {{ labelFor(session.vehicleType) }} · since {{ session.checkInAt | date: 'HH:mm' }} ·
-                {{ parkedFor(session) }}
+                <span class="type-pill" [class]="'type-pill ' + session.vehicleType.toLowerCase()">{{
+                  labelFor(session.vehicleType)
+                }}</span>
+                since {{ session.checkInAt | date: 'HH:mm' }} · {{ parkedFor(session) }}
               </span>
             </div>
             <button

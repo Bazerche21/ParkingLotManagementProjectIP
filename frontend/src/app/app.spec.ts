@@ -55,7 +55,22 @@ describe('App', () => {
     const page = render();
 
     expect(page.querySelector('nav[aria-label="Main"]')?.textContent).toContain('Lots');
-    expect(page.querySelector('.app-user')?.textContent).toContain('attendant');
+    expect(page.querySelector('.app-role')?.textContent).toContain('Attendant');
+  });
+
+  it('does not repeat a username that is the same as the role', () => {
+    signInAs('MANAGER'); // username "manager"
+    const page = render();
+
+    expect(page.querySelector('.app-user')?.textContent?.match(/manager/gi)?.length).toBe(1);
+  });
+
+  it('shows a username that differs from the role', () => {
+    signInAs('ATTENDANT');
+    currentUser.update((user) => (user ? { ...user, username: 'matej' } : user));
+    const page = render();
+
+    expect(page.querySelector('.app-user')?.textContent).toContain('matej');
     expect(page.querySelector('.app-role')?.textContent).toContain('Attendant');
   });
 

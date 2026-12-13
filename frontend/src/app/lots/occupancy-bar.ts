@@ -24,7 +24,12 @@ import { Component, computed, input } from '@angular/core';
         [attr.aria-valuenow]="occupied()"
         [attr.aria-label]="label() + ' spaces occupied'"
       >
-        <div class="fill" [class.high]="percent() >= 90" [style.width.%]="percent()"></div>
+        <div
+          class="fill"
+          [class.busy]="percent() >= 75 && percent() < 90"
+          [class.high]="percent() >= 90"
+          [style.width.%]="percent()"
+        ></div>
       </div>
     }
   `,
@@ -60,10 +65,14 @@ import { Component, computed, input } from '@angular/core';
     }
     .fill {
       height: 100%;
-      background: var(--color-primary);
+      background: var(--color-free);
+      border-radius: 999px;
+    }
+    .fill.busy {
+      background: var(--color-warning);
     }
     .fill.high {
-      background: var(--color-error);
+      background: var(--color-occupied);
     }
   `,
 })

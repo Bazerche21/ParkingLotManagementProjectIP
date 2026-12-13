@@ -26,9 +26,11 @@ p {
   color: var(--color-error);
 }
 
+
 .parked {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -39,8 +41,10 @@ p {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.6rem 0;
-  border-top: 1px solid var(--color-border);
+  padding: 0.75rem 1rem;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
 }
 
 .car {
@@ -49,14 +53,38 @@ p {
 }
 
 .plate {
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  align-self: flex-start;
+  padding: 0.1rem 0.5rem;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
 }
 
 .details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
   font-size: 0.875rem;
   color: var(--color-muted);
 }
+
+.type-pill {
+  padding: 0.05rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--pill-color);
+  background: color-mix(in srgb, var(--pill-color) 12%, transparent);
+  border-radius: 999px;
+}
+
+.type-pill.regular { --pill-color: var(--color-regular); }
+.type-pill.handicapped { --pill-color: var(--color-handicapped); }
+.type-pill.ev { --pill-color: var(--color-ev); }
 
 button {
   flex-shrink: 0;

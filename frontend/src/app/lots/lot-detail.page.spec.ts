@@ -55,9 +55,10 @@ describe('LotDetailPage', () => {
 
     expect(getLot).toHaveBeenCalledWith(1);
     expect(page.querySelector('h1')?.textContent).toContain('Parking Asnom 174');
-    expect(page.querySelector('.summary')?.textContent).toContain('89');
-    expect(page.querySelector('.summary')?.textContent).toContain('of 96 spaces occupied');
-    expect(page.querySelector('.summary')?.textContent).toContain('7 free');
+    expect(page.querySelector('.stat-total .value')?.textContent).toContain('96');
+    expect(page.querySelector('.stat-occupied .value')?.textContent).toContain('89');
+    expect(page.querySelector('.stat-available .value')?.textContent).toContain('7');
+    expect(page.querySelector('.stat-percent .value')?.textContent).toContain('93%');
     expect(page.querySelectorAll('app-occupancy-bar').length).toBe(3);
   });
 
@@ -77,7 +78,7 @@ describe('LotDetailPage', () => {
 
   describe('live occupancy', () => {
     function regular(page: HTMLElement): string {
-      return page.querySelector('.summary')?.textContent ?? '';
+      return page.querySelector('.stat-occupied .value')?.textContent ?? '';
     }
 
     it('refreshes the numbers every 15 seconds', fakeAsync(() => {
