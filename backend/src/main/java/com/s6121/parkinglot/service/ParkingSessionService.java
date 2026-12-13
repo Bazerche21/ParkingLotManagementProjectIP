@@ -88,11 +88,11 @@ public class ParkingSessionService {
         return toResponse(session);
     }
 
-    public Page<SessionResponse> getSessions(Long lotId, VehicleType vehicleType,
+    public Page<SessionResponse> getSessions(Long lotId, VehicleType vehicleType, SessionStatus status,
                                              OffsetDateTime startDate, OffsetDateTime endDate,
                                                 Pageable pageable ){
         return sessionRepository.findAll(
-                        ParkingSessionSpecifications.filtered(lotId, vehicleType, startDate, endDate),
+                        ParkingSessionSpecifications.filtered(lotId, vehicleType, status, startDate, endDate),
                         pageable)
                 .map(this::toResponse);
     }

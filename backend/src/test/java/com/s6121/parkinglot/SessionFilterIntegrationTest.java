@@ -125,6 +125,32 @@ class SessionFilterIntegrationTest {
                 .andExpect(jsonPath("$.content[0].lotName").value("Lot B"));
     }
 
+    @Test
+    void listFiltersByStatus() throws Exception {
+        ParkingSession closed = new ParkingSession();
+        closed.setLot(lotA);
+        closed.setVehicleType(VehicleType.REGULAR);
+        closed.setLicencePlate("SK-CLOSED");
+        closed.setCheckInAt(OffsetDateTime.parse("2026-12-01T07:00:00Z"));
+        closed.setCheckOutAt(OffsetDateTime.parse("2026-12-01T07:30:00Z"));
+        closed.setStatus(SessionStatus.CLOSED);
+        sessions.save(closed);
+
+        mockMvc.perform(get("/sessions")
+                        .param("lotId", lotA.getId().toString())
+                        .param("status", "ACTIVE")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(2));
+
+        mockMvc.perform(get("/sessions")
+                        .param("status", "CLOSED")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].licensePlate").value("SK-CLOSED"));
+    }
+
     private ParkingLot createLot(String name) {
         ParkingLot lot = new ParkingLot();
         lot.setName(name);

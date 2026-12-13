@@ -1,6 +1,7 @@
 package com.s6121.parkinglot.repository;
 
 import com.s6121.parkinglot.model.entity.ParkingSession;
+import com.s6121.parkinglot.model.enums.SessionStatus;
 import com.s6121.parkinglot.model.enums.VehicleType;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
@@ -24,6 +25,7 @@ public final class ParkingSessionSpecifications {
     public static Specification<ParkingSession> filtered(
             Long lotId,
             VehicleType vehicleType,
+            SessionStatus status,
             OffsetDateTime startDate,
             OffsetDateTime endDate) {
         return (root, query, cb) -> {
@@ -34,6 +36,9 @@ public final class ParkingSessionSpecifications {
             }
             if (vehicleType != null) {
                 predicates.add(cb.equal(root.get("vehicleType"), vehicleType));
+            }
+            if (status != null) {
+                predicates.add(cb.equal(root.get("status"), status));
             }
             if (startDate != null) {
                 predicates.add(cb.greaterThanOrEqualTo(root.<OffsetDateTime>get("checkInAt"), startDate));

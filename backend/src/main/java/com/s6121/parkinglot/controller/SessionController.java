@@ -2,6 +2,7 @@ package com.s6121.parkinglot.controller;
 
 
 import com.s6121.parkinglot.model.dto.request.CheckOutRequest;
+import com.s6121.parkinglot.model.enums.SessionStatus;
 import com.s6121.parkinglot.model.enums.VehicleType;
 import com.s6121.parkinglot.service.ParkingSessionService;
 import com.s6121.parkinglot.model.dto.response.SessionResponse;
@@ -47,10 +48,11 @@ public class SessionController {
     public ResponseEntity<Page<SessionResponse>> getSessions(
             @RequestParam(required = false) Long lotId,
             @RequestParam(required = false)VehicleType vehicleType,
+            @RequestParam(required = false) SessionStatus status,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)OffsetDateTime startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)OffsetDateTime endDate,
             Pageable pageable ){
-        return ResponseEntity.ok(sessionService.getSessions(lotId, vehicleType, startDate, endDate, pageable));
+        return ResponseEntity.ok(sessionService.getSessions(lotId, vehicleType, status, startDate, endDate, pageable));
     }
 
     @DeleteMapping("/{id}")
