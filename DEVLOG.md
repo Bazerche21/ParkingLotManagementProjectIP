@@ -90,3 +90,38 @@
   to the login page, where it means a wrong password.
 - The AI assistant couldn't run the Karma tests in its own environment, so I run them on
   my laptop before each commit.
+
+## 2026-12-10 – 2026-12-13 — Guards, lot pages, check-in and check-out
+
+- How I worked: Claude Code helped me plan the steps and wrote the code for them. I
+  decided what to build and in which order (for example the show/hide password button and
+  splitting the bigger steps into smaller parts), set up and fixed the hosting, created
+  and cleaned up the data, and reviewed and tested each step before committing.
+- Route guards: signed-out users go to the login page and back afterwards, the login
+  page is only for signed-out users, and `roleGuard` keeps attendants out of manager
+  pages. The menu shows only the links a role may use. The guards only hide and redirect
+  in the browser; the real protection is the role check in the backend.
+- Created the real lot through Swagger, but it ended up in the database three times
+  (ids 1–3): each Execute click is a new POST, and the API neither rejects duplicate names
+  nor can delete a lot. I removed ids 2 and 3 with SQL in Neon's editor (the capacities
+  first, because they point to the lot). Lesson for the frontend: every form disables its
+  button while a request is running.
+- Lot list as the start page and a lot detail page with occupancy per vehicle type, each
+  with loading, empty/not-found and error states.
+- Live occupancy: the lot page asks for fresh numbers every 15 seconds and stops when the
+  page is closed. Answers can arrive in a different order than the requests were sent, so
+  an old answer could overwrite the numbers right after a check-in. Each request now gets
+  a sequence number, and the page ignores answers older than the one it already shows
+  (`LatestResponseGate`, with tests for exactly that case).
+- Check-in form on the lot page: plate validation, the plate is tidied before sending
+  ("sk 1234  ab" becomes "SK 1234 AB"), a full vehicle type is marked, and the numbers
+  refresh straight after a check-in.
+- Check-out needed the list of cars parked right now, but `GET /sessions` could not filter
+  by status, so finished and parked sessions came back mixed over several pages. Added a
+  `status` filter to the backend (same "only add given filters" rule as the Postgres fix)
+  and tested it in Swagger after Render redeployed.
+- "Parked now" list with a check-out button per car; after check-out it shows how long
+  the car stayed and the fee. It cannot check out two cars at once, and a car someone else
+  already checked out (409) is explained and the list reloads.
+- To test before committing, I run the app locally against the hosted API with
+  `npx ng serve --configuration production`.
