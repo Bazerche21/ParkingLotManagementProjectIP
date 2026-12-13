@@ -24,6 +24,14 @@
           <strong>{{ totalOccupied() }}</strong> of {{ totalSpaces() }} spaces occupied ·
           {{ totalSpaces() - totalOccupied() }} free
         </p>
+        <p class="updated">
+          @if (lastUpdated(); as updated) {
+            Last updated {{ updated | date: 'HH:mm:ss' }} · refreshes every 15 seconds
+          }
+        </p>
+        @if (refreshFailed()) {
+          <p class="refresh-failed" role="status">Couldn't refresh the numbers. Retrying…</p>
+        }
 
         <div class="panel">
           <h2>Occupancy</h2>

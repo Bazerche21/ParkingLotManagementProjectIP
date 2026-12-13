@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, Subject, of, throwError } from 'rxjs';
+import { POLL_INTERVAL_MS } from '../shared/timing';
 import { Lot, Occupancy } from './lot.models';
 import { LotDetailPage } from './lot-detail.page';
 import { LotsService } from './lots.service';
@@ -64,6 +65,86 @@ describe('LotDetailPage', () => {
 
     expect(getLot).not.toHaveBeenCalled();
     expect(page.textContent).toContain('Lot not found');
+  });
+
+  describe('live occupancy', () => {
+    function regular(page: HTMLElement): string {
+      return page.querySelector('.summary')?.textContent ?? '';
+    }
+
+    it('refreshes the numbers every 15 seconds', fakeAsync(() => {
+      getLot.and.returnValue(of(ASNOM));
+      getOccupancy.and.returnValues(
+        of({ REGULAR: 80, HANDICAPPED: 0, EV: 0 }),
+        of({ REGULAR: 81, HANDICAPPED: 0, EV: 0 }),
+      );
+
+      const page = render('1');
+      expect(regular(page)).toContain('80');
+      expect(page.querySelector('.updated')?.textContent).toContain('Last updated');
+
+      tick(POLL_INTERVAL_MS);
+      fixture.detectChanges();
+      expect(getOccupancy).toHaveBeenCalledTimes(2);
+      expect(regular(page)).toContain('81');
+
+      fixture.destroy();
+    }));
+
+    it('never lets an old answer overwrite a newer one', fakeAsync(() => {
+      const slowPoll = new Subject<Occupancy>();
+      const fastPoll = new Subject<Occupancy>();
+      getLot.and.returnValue(of(ASNOM));
+      getOccupancy.and.returnValues(of({ REGULAR: 83, HANDICAPPED: 0, EV: 0 }), slowPoll, fastPoll);
+
+      const page = render('1');
+      tick(POLL_INTERVAL_MS); // poll 1 is sent and answers slowly
+      tick(POLL_INTERVAL_MS); // poll 2 is sent
+
+      fastPoll.next({ REGULAR: 85, HANDICAPPED: 0, EV: 0 });
+      fixture.detectChanges();
+      expect(regular(page)).toContain('85');
+
+      slowPoll.next({ REGULAR: 84, HANDICAPPED: 0, EV: 0 }); // old news
+      fixture.detectChanges();
+      expect(regular(page)).toContain('85');
+      expect(regular(page)).not.toContain('84');
+
+      fixture.destroy();
+    }));
+
+    it('keeps the last numbers and says so when a refresh fails', fakeAsync(() => {
+      getLot.and.returnValue(of(ASNOM));
+      getOccupancy.and.returnValues(
+        of({ REGULAR: 80, HANDICAPPED: 0, EV: 0 }),
+        throwError(() => new HttpErrorResponse({ status: 0 })),
+        of({ REGULAR: 82, HANDICAPPED: 0, EV: 0 }),
+      );
+
+      const page = render('1');
+      tick(POLL_INTERVAL_MS);
+      fixture.detectChanges();
+      expect(regular(page)).toContain('80');
+      expect(page.querySelector('.refresh-failed')?.textContent).toContain("Couldn't refresh");
+
+      tick(POLL_INTERVAL_MS);
+      fixture.detectChanges();
+      expect(regular(page)).toContain('82');
+      expect(page.querySelector('.refresh-failed')).toBeNull();
+
+      fixture.destroy();
+    }));
+
+    it('stops asking once the page is closed', fakeAsync(() => {
+      getLot.and.returnValue(of(ASNOM));
+      getOccupancy.and.returnValue(of({ REGULAR: 80, HANDICAPPED: 0, EV: 0 }));
+
+      render('1');
+      fixture.destroy();
+      tick(POLL_INTERVAL_MS * 3);
+
+      expect(getOccupancy).toHaveBeenCalledTimes(1);
+    }));
   });
 
   it('shows an error and loads again when asked', () => {

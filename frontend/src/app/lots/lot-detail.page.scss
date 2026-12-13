@@ -12,12 +12,24 @@ h1 {
 }
 
 .summary {
-  margin: 0 0 1.5rem;
+  margin: 0;
   color: var(--color-muted);
 }
 
 .summary strong {
   color: var(--color-text);
+}
+
+.updated {
+  margin: 0.25rem 0 1.5rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.refresh-failed {
+  margin: -1rem 0 1.5rem;
+  font-size: 0.875rem;
+  color: var(--color-error);
 }
 
 .panel {
