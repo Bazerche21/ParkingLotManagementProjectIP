@@ -4,7 +4,8 @@ import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angul
 import { Subject, of, throwError } from 'rxjs';
 import { LoginResponse } from '../auth/auth.models';
 import { AuthService } from '../auth/auth.service';
-import { LoginPage, SLOW_SERVER_AFTER_MS } from './login.page';
+import { SLOW_SERVER_AFTER_MS } from '../shared/timing';
+import { LoginPage } from './login.page';
 
 const RESPONSE: LoginResponse = {
   token: 'jwt-token',

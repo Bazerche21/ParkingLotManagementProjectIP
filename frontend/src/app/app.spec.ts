@@ -54,7 +54,7 @@ describe('App', () => {
     signInAs('ATTENDANT');
     const page = render();
 
-    expect(page.querySelector('nav[aria-label="Main"]')?.textContent).toContain('Home');
+    expect(page.querySelector('nav[aria-label="Main"]')?.textContent).toContain('Lots');
     expect(page.querySelector('.app-user')?.textContent).toContain('attendant');
     expect(page.querySelector('.app-role')?.textContent).toContain('Attendant');
   });

@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './auth/auth.guards';
-import { HomePage } from './home/home.page';
 import { LoginPage } from './login/login.page';
+import { LotListPage } from './lots/lot-list.page';
 
 export const routes: Routes = [
   {
@@ -10,6 +10,6 @@ export const routes: Routes = [
     canActivate: [guestGuard],
     title: 'Sign in · Parking Dashboard',
   },
-  { path: '', component: HomePage, canActivate: [authGuard], title: 'Parking Dashboard' },
+  { path: '', component: LotListPage, canActivate: [authGuard], title: 'Parking lots · Parking Dashboard' },
   { path: '**', redirectTo: '' },
 ];

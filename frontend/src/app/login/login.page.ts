@@ -4,9 +4,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
-
-/** After this long without an answer, the free Render server is probably waking up. */
-export const SLOW_SERVER_AFTER_MS = 5000;
+import { SLOW_SERVER_AFTER_MS } from '../shared/timing';
 
 @Component({
   selector: 'app-login-page',

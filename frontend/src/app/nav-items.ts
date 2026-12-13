@@ -8,7 +8,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { label: 'Home', path: '/', roles: ['ATTENDANT', 'MANAGER'] },
+  { label: 'Lots', path: '/', roles: ['ATTENDANT', 'MANAGER'] },
 ];
 
 export function navItemsFor(role: UserRole | null, items: NavItem[] = NAV_ITEMS): NavItem[] {

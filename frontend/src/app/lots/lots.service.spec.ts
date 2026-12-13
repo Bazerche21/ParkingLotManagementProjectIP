@@ -1,0 +1,26 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { environment } from '../../environments/environment';
+import { Lot } from './lot.models';
+import { LotsService } from './lots.service';
+
+describe('LotsService', () => {
+  it('loads the lots from the API', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    let lots: Lot[] | undefined;
+
+    TestBed.inject(LotsService).getLots().subscribe((result) => (lots = result));
+    const request = http.expectOne(`${environment.apiUrl}/lots`);
+    expect(request.request.method).toBe('GET');
+    request.flush([
+      { id: 1, name: 'Parking Asnom 174', regularCapacity: 90, handicappedCapacity: 4, evCapacity: 2 },
+    ]);
+
+    expect(lots?.length).toBe(1);
+    http.verify();
+  });
+});
