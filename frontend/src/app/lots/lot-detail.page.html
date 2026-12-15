@@ -58,7 +58,10 @@
         <div class="panels">
           @if (occupancy(); as counts) {
             <div class="panel wide">
-              <h2>Lot map</h2>
+              <div class="panel-heading">
+                <h2>Lot map</h2>
+                <a class="map-link" [routerLink]="['/lots', lot.id, 'map']">View full map →</a>
+              </div>
               <app-lot-map [lot]="lot" [occupancy]="counts" />
             </div>
           }

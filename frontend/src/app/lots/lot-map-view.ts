@@ -15,15 +15,16 @@ type MapPart =
  */
 @Component({
   selector: 'app-lot-map',
+  host: { '[class.large]': "size() === 'large'" },
   template: `
     <div class="scroll">
       <div class="map" role="img" [attr.aria-label]="summary()">
         @for (part of parts(); track part.key) {
           @if (part.kind === 'lane') {
             <div class="lane">
-              <span>← Entrance</span>
+              <span class="entrance start">Entrance</span>
               <span class="centre-line"></span>
-              <span>Entrance →</span>
+              <span class="entrance end">Entrance</span>
             </div>
           } @else {
             <div class="row" [class.along]="part.orientation === 'along-lane'">
@@ -128,11 +129,73 @@ type MapPart =
       font-weight: 600;
       color: var(--lane-text);
     }
+    .entrance.start::before {
+      content: '← ';
+    }
+    .entrance.end::after {
+      content: ' →';
+    }
     /* The dashed line painted down the middle of the lane. */
     .centre-line {
       flex: 1;
       border-top: 2px dashed var(--line);
       opacity: 0.6;
+    }
+    /* The large version, used on the full-map page. */
+    :host(.large) .map {
+      gap: 0.75rem;
+      min-width: 48rem;
+      padding: 1.5rem;
+    }
+    :host(.large) .space {
+      height: 4.5rem;
+      font-size: 0.8rem;
+    }
+    :host(.large) .row.along .space {
+      height: 2.2rem;
+    }
+    :host(.large) .lane {
+      height: 2.6rem;
+      font-size: 0.85rem;
+    }
+    /*
+     * On a phone the large map turns sideways: rows become columns and lanes run
+     * top to bottom, so the spaces stay big enough to see without scrolling sideways.
+     */
+    @media (max-width: 40rem) {
+      :host(.large) .map {
+        flex-direction: row;
+        justify-content: center;
+        min-width: 0;
+        height: 52rem;
+        padding: 0.75rem;
+      }
+      :host(.large) .row {
+        flex-direction: column;
+        width: 3.2rem;
+      }
+      :host(.large) .row.along {
+        width: 1.8rem;
+      }
+      :host(.large) .space,
+      :host(.large) .row.along .space {
+        width: 100%;
+        height: auto;
+      }
+      :host(.large) .lane {
+        flex-direction: column;
+        width: 2rem;
+        height: auto;
+        padding: 0.25rem 0;
+      }
+      /* Sideways text; the arrows turn with it, so they point up and down. */
+      :host(.large) .entrance {
+        writing-mode: vertical-rl;
+      }
+      :host(.large) .centre-line {
+        border-top: none;
+        border-left: 2px dashed var(--line);
+      }
     }
     .legend {
       display: flex;
@@ -170,6 +233,8 @@ type MapPart =
 export class LotMapView {
   readonly lot = input.required<Lot>();
   readonly occupancy = input.required<Occupancy>();
+  /** 'large' draws bigger spaces, and turns the map sideways on a phone. */
+  readonly size = input<'normal' | 'large'>('normal');
 
   /** Rows with their spaces filled, and a lane between rows, except between two middle rows that touch. */
   protected readonly parts = computed<MapPart[]>(() => {

@@ -69,4 +69,15 @@ describe('LotMapView', () => {
       'Lot map: 2 of 8 spaces occupied: 2 of 8 Regular.',
     );
   });
+
+  it('can be drawn in a large size', () => {
+    const map = render(ASNOM, { REGULAR: 0, HANDICAPPED: 0, EV: 0 });
+    expect(map.classList).not.toContain('large');
+
+    fixture.componentRef.setInput('size', 'large');
+    fixture.detectChanges();
+
+    expect(map.classList).toContain('large');
+    expect(map.querySelectorAll('.space').length).toBe(96);
+  });
 });
