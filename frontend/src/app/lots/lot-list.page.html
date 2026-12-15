@@ -1,7 +1,7 @@
 <section aria-labelledby="lots-title">
   <header class="page-head">
-    <h1 id="lots-title">Parking lots</h1>
-    <p class="subtitle">Choose a lot to see live occupancy and check vehicles in and out.</p>
+    <h1 id="lots-title">Parking overview</h1>
+    <p class="subtitle">Live occupancy, today's numbers and the latest cars in and out.</p>
   </header>
 
   @switch (state()) {
@@ -32,12 +32,36 @@
           @if (knowsAllOccupancy()) {
             <span><strong>{{ parkedNow() }}</strong> parked now</span>
           }
-        </p>
-        <ul class="lot-grid">
-          @for (lot of lots(); track lot.id) {
-            <li><app-lot-card [lot]="lot" [occupied]="occupiedIn(lot)" /></li>
+          @if (checkInsToday() !== null) {
+            <span class="today"><strong>{{ checkInsToday() }}</strong> {{ checkInsToday() === 1 ? 'check-in' : 'check-ins' }} today</span>
           }
-        </ul>
+        </p>
+
+        <div class="layout">
+          <ul class="lots">
+            @for (lot of lots(); track lot.id) {
+              <li><app-lot-overview [lot]="lot" [occupancy]="occupancyOf(lot)" /></li>
+            }
+          </ul>
+
+          <aside class="panel activity" aria-labelledby="activity-title">
+            <h2 id="activity-title">Recent activity</h2>
+            @switch (activityState()) {
+              @case ('loading') {
+                <p class="hint" role="status">Loading recent activity…</p>
+              }
+              @case ('error') {
+                <div role="alert">
+                  <p class="hint">The recent activity could not be loaded.</p>
+                  <button type="button" class="secondary" (click)="loadActivity()">Try again</button>
+                </div>
+              }
+              @case ('loaded') {
+                <app-recent-activity [sessions]="recentSessions()" [showLot]="lots().length > 1" />
+              }
+            }
+          </aside>
+        </div>
       }
     }
   }

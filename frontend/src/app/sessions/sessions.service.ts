@@ -29,6 +29,25 @@ export class SessionsService {
       .pipe(map((page) => page.content));
   }
 
+  /** The latest sessions in every lot, newest check-in first, parked or not. */
+  getRecentSessions(count: number): Observable<ParkingSession[]> {
+    const params = new HttpParams().set('size', count).set('sort', 'checkInAt,desc');
+    return this.http
+      .get<Page<ParkingSession>>(`${environment.apiUrl}/sessions`, { params })
+      .pipe(map((page) => page.content));
+  }
+
+  /**
+   * How many cars were checked in since a moment, in every lot. Only the count is needed,
+   * so the page size is 1 and the answer's totalElements is used.
+   */
+  countCheckInsSince(since: Date): Observable<number> {
+    const params = new HttpParams().set('startDate', since.toISOString()).set('size', 1);
+    return this.http
+      .get<Page<ParkingSession>>(`${environment.apiUrl}/sessions`, { params })
+      .pipe(map((page) => page.totalElements));
+  }
+
   /** Ends a session. The backend works out the fee. */
   checkOut(sessionId: number, now: Date = new Date()): Observable<ParkingSession> {
     const body: CheckOutRequest = { checkOutAt: now.toISOString() };

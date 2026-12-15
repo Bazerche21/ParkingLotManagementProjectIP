@@ -2,9 +2,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Observable, Subject, of, throwError } from 'rxjs';
+import { ParkingSession } from '../sessions/session.models';
+import { SessionsService } from '../sessions/sessions.service';
 import { SLOW_SERVER_AFTER_MS } from '../shared/timing';
 import { Lot } from './lot.models';
-import { LotListPage } from './lot-list.page';
+import { LotListPage, RECENT_ACTIVITY_COUNT, startOfDay } from './lot-list.page';
 import { LotsService } from './lots.service';
 
 const NOVO_LISICE: Lot = {
@@ -15,15 +17,33 @@ const NOVO_LISICE: Lot = {
   evCapacity: 2,
 };
 
+const PARKED: ParkingSession = {
+  id: 3,
+  lotId: 1,
+  lotName: 'Parking Novo Lisice 1',
+  vehicleType: 'REGULAR',
+  licensePlate: 'SK 1234 AB',
+  checkInAt: '2026-12-15T15:00:00Z',
+  checkOutAt: null,
+  totalFee: null,
+  status: 'ACTIVE',
+};
+
 describe('LotListPage', () => {
   let fixture: ComponentFixture<LotListPage>;
   let getLots: jasmine.Spy<() => Observable<Lot[]>>;
   let getOccupancy: jasmine.Spy;
+  let getRecentSessions: jasmine.Spy;
+  let countCheckInsSince: jasmine.Spy;
 
   function render(): HTMLElement {
     TestBed.configureTestingModule({
       imports: [LotListPage],
-      providers: [provideRouter([]), { provide: LotsService, useValue: { getLots, getOccupancy } }],
+      providers: [
+        provideRouter([]),
+        { provide: LotsService, useValue: { getLots, getOccupancy } },
+        { provide: SessionsService, useValue: { getRecentSessions, countCheckInsSince } },
+      ],
     });
     fixture = TestBed.createComponent(LotListPage);
     fixture.detectChanges();
@@ -33,6 +53,8 @@ describe('LotListPage', () => {
   beforeEach(() => {
     getLots = jasmine.createSpy('getLots');
     getOccupancy = jasmine.createSpy('getOccupancy').and.returnValue(of({ REGULAR: 80, HANDICAPPED: 3, EV: 1 }));
+    getRecentSessions = jasmine.createSpy('getRecentSessions').and.returnValue(of([PARKED]));
+    countCheckInsSince = jasmine.createSpy('countCheckInsSince').and.returnValue(of(5));
   });
 
   it('shows the lots once they are loaded', () => {
@@ -40,7 +62,7 @@ describe('LotListPage', () => {
 
     const page = render();
 
-    expect(page.querySelectorAll('app-lot-card').length).toBe(1);
+    expect(page.querySelectorAll('app-lot-overview').length).toBe(1);
     expect(page.textContent).toContain('Parking Novo Lisice 1');
   });
 
@@ -51,7 +73,8 @@ describe('LotListPage', () => {
 
     expect(getOccupancy).toHaveBeenCalledWith(1);
     expect(page.querySelector('.overview')?.textContent).toContain('84 parked now');
-    expect(page.querySelector('.now-text')?.textContent).toContain('84');
+    expect(page.querySelector('app-lot-overview dd.occupied')?.textContent).toContain('84');
+    expect(page.querySelectorAll('app-lot-map .space.occupied').length).toBe(84);
   });
 
   it('still shows the lots when the occupancy cannot be loaded', () => {
@@ -61,7 +84,8 @@ describe('LotListPage', () => {
     const page = render();
 
     expect(page.textContent).toContain('Parking Novo Lisice 1');
-    expect(page.querySelector('.now-text')).toBeNull();
+    expect(page.querySelector('app-lot-overview dd.occupied')).toBeNull();
+    expect(page.textContent).toContain('could not be loaded');
     expect(page.querySelector('.overview')?.textContent).not.toContain('parked now');
   });
 
@@ -109,5 +133,51 @@ describe('LotListPage', () => {
     getLots.and.returnValue(throwError(() => new HttpErrorResponse({ status: 0 })));
 
     expect(render().querySelector('[role="alert"]')?.textContent).toContain('Cannot reach the server');
+  });
+
+  describe('recent activity', () => {
+    it('lists the latest sessions and how many cars came in today', () => {
+      getLots.and.returnValue(of([NOVO_LISICE]));
+
+      const page = render();
+
+      expect(getRecentSessions).toHaveBeenCalledWith(RECENT_ACTIVITY_COUNT);
+      expect(page.querySelector('app-recent-activity')?.textContent).toContain('SK 1234 AB');
+      expect(page.querySelector('.overview .today')?.textContent).toContain('5 check-ins today');
+    });
+
+    it('counts the check-ins from midnight today', () => {
+      getLots.and.returnValue(of([NOVO_LISICE]));
+
+      render();
+
+      const since = countCheckInsSince.calls.mostRecent().args[0] as Date;
+      expect(since.getHours()).toBe(0);
+      expect(since.getMinutes()).toBe(0);
+      expect(since.toDateString()).toBe(new Date().toDateString());
+    });
+
+    it('keeps the lots on screen when the activity fails, and can load it again', () => {
+      getLots.and.returnValue(of([NOVO_LISICE]));
+      getRecentSessions.and.returnValues(throwError(() => new HttpErrorResponse({ status: 500 })), of([PARKED]));
+
+      const page = render();
+      expect(page.querySelector('app-lot-overview')).not.toBeNull();
+      expect(page.querySelector('.activity [role="alert"]')?.textContent).toContain('could not be loaded');
+      expect(page.querySelector('.overview .today')).toBeNull();
+
+      page.querySelector<HTMLButtonElement>('.activity [role="alert"] button')!.click();
+      fixture.detectChanges();
+
+      expect(page.querySelector('app-recent-activity')?.textContent).toContain('SK 1234 AB');
+    });
+  });
+
+  describe('startOfDay', () => {
+    it('returns midnight of the same day', () => {
+      const start = startOfDay(new Date(2026, 11, 15, 17, 46, 12));
+
+      expect(start).toEqual(new Date(2026, 11, 15, 0, 0, 0, 0));
+    });
   });
 });
