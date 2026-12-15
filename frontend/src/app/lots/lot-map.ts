@@ -39,12 +39,12 @@ export function buildRow(
 }
 
 /**
- * Parking Asnom 174 as it really is: straight spaces on both edges, two rows lying
+ * Parking Novo Lisice 1 as it really is: straight spaces on both edges, two rows lying
  * along the lanes in the middle, two handicapped spaces at each end of the top row
  * (one next to each entrance) and the two EV spaces together in the bottom row.
  * The split between the rows is drawn to look right, not counted space by space.
  */
-export const ASNOM_174_ROWS: MapRow[] = [
+export const NOVO_LISICE_1_ROWS: MapRow[] = [
   buildRow('straight', 28, { 0: 'HANDICAPPED', 1: 'HANDICAPPED', [-2]: 'HANDICAPPED', [-1]: 'HANDICAPPED' }),
   buildRow('along-lane', 20),
   buildRow('along-lane', 20),
@@ -63,7 +63,7 @@ export function countSpaces(rows: MapRow[]): Occupancy {
 }
 
 /**
- * The rows to draw for a lot. If the lot has exactly the capacities of Asnom 174, it
+ * The rows to draw for a lot. If the lot has exactly the capacities of Novo Lisice 1, it
  * gets the real layout; any other lot gets two simple rows built from its capacities,
  * so a lot a manager adds later still has a map.
  */
@@ -73,13 +73,13 @@ export function rowsForLot(lot: Lot): MapRow[] {
     HANDICAPPED: lot.handicappedCapacity ?? 0,
     EV: lot.evCapacity ?? 0,
   };
-  const asnom = countSpaces(ASNOM_174_ROWS);
+  const novoLisice = countSpaces(NOVO_LISICE_1_ROWS);
   if (
-    capacity.REGULAR === asnom.REGULAR &&
-    capacity.HANDICAPPED === asnom.HANDICAPPED &&
-    capacity.EV === asnom.EV
+    capacity.REGULAR === novoLisice.REGULAR &&
+    capacity.HANDICAPPED === novoLisice.HANDICAPPED &&
+    capacity.EV === novoLisice.EV
   ) {
-    return ASNOM_174_ROWS;
+    return NOVO_LISICE_1_ROWS;
   }
 
   // Simple layout: handicapped spaces start the top row, EV spaces start the bottom row,

@@ -7,9 +7,9 @@ import { Lot } from './lot.models';
 import { LotListPage } from './lot-list.page';
 import { LotsService } from './lots.service';
 
-const ASNOM: Lot = {
+const NOVO_LISICE: Lot = {
   id: 1,
-  name: 'Parking Asnom 174',
+  name: 'Parking Novo Lisice 1',
   regularCapacity: 90,
   handicappedCapacity: 4,
   evCapacity: 2,
@@ -36,16 +36,16 @@ describe('LotListPage', () => {
   });
 
   it('shows the lots once they are loaded', () => {
-    getLots.and.returnValue(of([ASNOM]));
+    getLots.and.returnValue(of([NOVO_LISICE]));
 
     const page = render();
 
     expect(page.querySelectorAll('app-lot-card').length).toBe(1);
-    expect(page.textContent).toContain('Parking Asnom 174');
+    expect(page.textContent).toContain('Parking Novo Lisice 1');
   });
 
   it('shows how many cars are parked now, per lot and in total', () => {
-    getLots.and.returnValue(of([ASNOM]));
+    getLots.and.returnValue(of([NOVO_LISICE]));
 
     const page = render();
 
@@ -55,12 +55,12 @@ describe('LotListPage', () => {
   });
 
   it('still shows the lots when the occupancy cannot be loaded', () => {
-    getLots.and.returnValue(of([ASNOM]));
+    getLots.and.returnValue(of([NOVO_LISICE]));
     getOccupancy.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
 
     const page = render();
 
-    expect(page.textContent).toContain('Parking Asnom 174');
+    expect(page.textContent).toContain('Parking Novo Lisice 1');
     expect(page.querySelector('.now-text')).toBeNull();
     expect(page.querySelector('.overview')?.textContent).not.toContain('parked now');
   });
@@ -83,7 +83,7 @@ describe('LotListPage', () => {
     fixture.detectChanges();
     expect(page.textContent).toContain('Waking up the server');
 
-    pending.next([ASNOM]);
+    pending.next([NOVO_LISICE]);
     pending.complete();
     fixture.detectChanges();
     expect(page.querySelector('[role="status"]')).toBeNull();
@@ -92,7 +92,7 @@ describe('LotListPage', () => {
   it('shows an error and loads again when asked', () => {
     getLots.and.returnValues(
       throwError(() => new HttpErrorResponse({ status: 500 })),
-      of([ASNOM]),
+      of([NOVO_LISICE]),
     );
 
     const page = render();
@@ -102,7 +102,7 @@ describe('LotListPage', () => {
     fixture.detectChanges();
 
     expect(getLots).toHaveBeenCalledTimes(2);
-    expect(page.textContent).toContain('Parking Asnom 174');
+    expect(page.textContent).toContain('Parking Novo Lisice 1');
   });
 
   it('says when the server cannot be reached', () => {

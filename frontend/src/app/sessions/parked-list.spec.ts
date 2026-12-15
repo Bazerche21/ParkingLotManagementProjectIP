@@ -9,7 +9,7 @@ function parked(id: number, plate: string): ParkingSession {
   return {
     id,
     lotId: 1,
-    lotName: 'Parking Asnom 174',
+    lotName: 'Parking Novo Lisice 1',
     vehicleType: 'REGULAR',
     licensePlate: plate,
     checkInAt: '2026-12-13T16:00:00Z',

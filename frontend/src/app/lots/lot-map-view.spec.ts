@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Lot, Occupancy } from './lot.models';
 import { LotMapView } from './lot-map-view';
 
-const ASNOM: Lot = { id: 1, name: 'Parking Asnom 174', regularCapacity: 90, handicappedCapacity: 4, evCapacity: 2 };
+const NOVO_LISICE: Lot = { id: 1, name: 'Parking Novo Lisice 1', regularCapacity: 90, handicappedCapacity: 4, evCapacity: 2 };
 
 describe('LotMapView', () => {
   let fixture: ComponentFixture<LotMapView>;
@@ -15,8 +15,8 @@ describe('LotMapView', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('draws all 96 spaces of Asnom 174, with two driving lanes', () => {
-    const map = render(ASNOM, { REGULAR: 0, HANDICAPPED: 0, EV: 0 });
+  it('draws all 96 spaces of Novo Lisice 1, with two driving lanes', () => {
+    const map = render(NOVO_LISICE, { REGULAR: 0, HANDICAPPED: 0, EV: 0 });
 
     expect(map.querySelectorAll('.space').length).toBe(96);
     expect(map.querySelectorAll('.space.handicapped').length).toBe(4);
@@ -26,7 +26,7 @@ describe('LotMapView', () => {
   });
 
   it('colours as many spaces as the occupancy says', () => {
-    const map = render(ASNOM, { REGULAR: 60, HANDICAPPED: 3, EV: 1 });
+    const map = render(NOVO_LISICE, { REGULAR: 60, HANDICAPPED: 3, EV: 1 });
 
     expect(map.querySelectorAll('.space.occupied').length).toBe(64);
     expect(map.querySelectorAll('.space.handicapped.occupied').length).toBe(3);
@@ -34,7 +34,7 @@ describe('LotMapView', () => {
   });
 
   it('describes the map in text for screen readers', () => {
-    const map = render(ASNOM, { REGULAR: 80, HANDICAPPED: 3, EV: 1 });
+    const map = render(NOVO_LISICE, { REGULAR: 80, HANDICAPPED: 3, EV: 1 });
 
     const image = map.querySelector('[role="img"]');
     expect(image?.getAttribute('aria-label')).toBe(
@@ -43,14 +43,14 @@ describe('LotMapView', () => {
   });
 
   it('does not count more occupied spaces than the lot has', () => {
-    const map = render(ASNOM, { REGULAR: 120, HANDICAPPED: 4, EV: 2 });
+    const map = render(NOVO_LISICE, { REGULAR: 120, HANDICAPPED: 4, EV: 2 });
 
     expect(map.querySelector('[role="img"]')?.getAttribute('aria-label')).toContain('96 of 96 spaces occupied');
     expect(map.querySelectorAll('.space.occupied').length).toBe(96);
   });
 
   it('updates when new occupancy arrives', () => {
-    const map = render(ASNOM, { REGULAR: 10, HANDICAPPED: 0, EV: 0 });
+    const map = render(NOVO_LISICE, { REGULAR: 10, HANDICAPPED: 0, EV: 0 });
 
     fixture.componentRef.setInput('occupancy', { REGULAR: 11, HANDICAPPED: 0, EV: 0 });
     fixture.detectChanges();
@@ -71,7 +71,7 @@ describe('LotMapView', () => {
   });
 
   it('can be drawn in a large size', () => {
-    const map = render(ASNOM, { REGULAR: 0, HANDICAPPED: 0, EV: 0 });
+    const map = render(NOVO_LISICE, { REGULAR: 0, HANDICAPPED: 0, EV: 0 });
     expect(map.classList).not.toContain('large');
 
     fixture.componentRef.setInput('size', 'large');

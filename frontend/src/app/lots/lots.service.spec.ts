@@ -17,7 +17,7 @@ describe('LotsService', () => {
     const request = http.expectOne(`${environment.apiUrl}/lots`);
     expect(request.request.method).toBe('GET');
     request.flush([
-      { id: 1, name: 'Parking Asnom 174', regularCapacity: 90, handicappedCapacity: 4, evCapacity: 2 },
+      { id: 1, name: 'Parking Novo Lisice 1', regularCapacity: 90, handicappedCapacity: 4, evCapacity: 2 },
     ]);
 
     expect(lots?.length).toBe(1);

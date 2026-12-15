@@ -15,7 +15,7 @@ const OPTIONS: CheckInOption[] = [
 const SESSION: ParkingSession = {
   id: 7,
   lotId: 1,
-  lotName: 'Parking Asnom 174',
+  lotName: 'Parking Novo Lisice 1',
   vehicleType: 'REGULAR',
   licensePlate: 'SK 1234 AB',
   checkInAt: '2026-12-13T15:30:00Z',

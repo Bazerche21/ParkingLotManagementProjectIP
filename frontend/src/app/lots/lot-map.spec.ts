@@ -1,7 +1,7 @@
 import { Lot, Occupancy } from './lot.models';
-import { ASNOM_174_ROWS, buildRow, countSpaces, fillSpaces, MapRow, rowsForLot } from './lot-map';
+import { NOVO_LISICE_1_ROWS, buildRow, countSpaces, fillSpaces, MapRow, rowsForLot } from './lot-map';
 
-const asnom: Lot = { id: 1, name: 'Parking Asnom 174', regularCapacity: 90, handicappedCapacity: 4, evCapacity: 2 };
+const novoLisice: Lot = { id: 1, name: 'Parking Novo Lisice 1', regularCapacity: 90, handicappedCapacity: 4, evCapacity: 2 };
 
 function occupancy(regular: number, handicapped = 0, ev = 0): Occupancy {
   return { REGULAR: regular, HANDICAPPED: handicapped, EV: ev };
@@ -22,13 +22,13 @@ describe('lot map', () => {
     });
   });
 
-  describe('Asnom 174 layout', () => {
+  describe('Novo Lisice 1 layout', () => {
     it('has exactly the 96 spaces of the real lot', () => {
-      expect(countSpaces(ASNOM_174_ROWS)).toEqual(occupancy(90, 4, 2));
+      expect(countSpaces(NOVO_LISICE_1_ROWS)).toEqual(occupancy(90, 4, 2));
     });
 
     it('has a handicapped pair at each end of the top row', () => {
-      const top = ASNOM_174_ROWS[0].spaces;
+      const top = NOVO_LISICE_1_ROWS[0].spaces;
 
       expect(top.slice(0, 2)).toEqual(['HANDICAPPED', 'HANDICAPPED']);
       expect(top.slice(-2)).toEqual(['HANDICAPPED', 'HANDICAPPED']);
@@ -36,8 +36,8 @@ describe('lot map', () => {
   });
 
   describe('rowsForLot', () => {
-    it('uses the real layout for a lot with the capacities of Asnom 174', () => {
-      expect(rowsForLot(asnom)).toBe(ASNOM_174_ROWS);
+    it('uses the real layout for a lot with the capacities of Novo Lisice 1', () => {
+      expect(rowsForLot(novoLisice)).toBe(NOVO_LISICE_1_ROWS);
     });
 
     it('builds a simple layout with the same capacities for any other lot', () => {
@@ -64,7 +64,7 @@ describe('lot map', () => {
 
   describe('fillSpaces', () => {
     it('marks exactly as many spaces occupied as the counts say, per type', () => {
-      const spaces = fillSpaces(ASNOM_174_ROWS, occupancy(60, 3, 1));
+      const spaces = fillSpaces(NOVO_LISICE_1_ROWS, occupancy(60, 3, 1));
 
       const occupied = (type: string) => spaces.filter((s) => s.type === type && s.occupied).length;
       expect(occupied('REGULAR')).toBe(60);
@@ -80,28 +80,28 @@ describe('lot map', () => {
     });
 
     it('fills the handicapped space next to the left entrance first', () => {
-      expect(occupiedIds(ASNOM_174_ROWS, occupancy(0, 1))).toEqual(['0-0']);
+      expect(occupiedIds(NOVO_LISICE_1_ROWS, occupancy(0, 1))).toEqual(['0-0']);
     });
 
     it('fills nothing for an empty lot', () => {
-      expect(occupiedIds(ASNOM_174_ROWS, occupancy(0))).toEqual([]);
+      expect(occupiedIds(NOVO_LISICE_1_ROWS, occupancy(0))).toEqual([]);
     });
 
     it('fills every space when the lot is full', () => {
-      const spaces = fillSpaces(ASNOM_174_ROWS, occupancy(90, 4, 2));
+      const spaces = fillSpaces(NOVO_LISICE_1_ROWS, occupancy(90, 4, 2));
 
       expect(spaces.every((space) => space.occupied)).toBeTrue();
     });
 
     it('does not break on counts above the capacity or below zero', () => {
-      const spaces = fillSpaces(ASNOM_174_ROWS, occupancy(500, -3, 2));
+      const spaces = fillSpaces(NOVO_LISICE_1_ROWS, occupancy(500, -3, 2));
 
       expect(spaces.filter((s) => s.type === 'REGULAR').every((s) => s.occupied)).toBeTrue();
       expect(spaces.filter((s) => s.type === 'HANDICAPPED').some((s) => s.occupied)).toBeFalse();
     });
 
     it('gives every space a unique id', () => {
-      const ids = fillSpaces(ASNOM_174_ROWS, occupancy(0)).map((s) => s.id);
+      const ids = fillSpaces(NOVO_LISICE_1_ROWS, occupancy(0)).map((s) => s.id);
 
       expect(new Set(ids).size).toBe(96);
     });

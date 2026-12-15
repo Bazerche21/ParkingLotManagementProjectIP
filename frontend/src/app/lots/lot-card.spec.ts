@@ -15,13 +15,13 @@ describe('LotCard', () => {
   it('shows the name, the total and each capacity, and links to the lot', () => {
     const card = render({
       id: 1,
-      name: 'Parking Asnom 174',
+      name: 'Parking Novo Lisice 1',
       regularCapacity: 90,
       handicappedCapacity: 4,
       evCapacity: 2,
     });
 
-    expect(card.querySelector('h2')?.textContent).toContain('Parking Asnom 174');
+    expect(card.querySelector('h2')?.textContent).toContain('Parking Novo Lisice 1');
     expect(card.querySelector('.total')?.textContent).toContain('96 spaces');
     expect(card.querySelectorAll('dd')[0].textContent).toContain('90');
     expect(card.querySelector('a')?.getAttribute('href')).toBe('/lots/1');
@@ -32,7 +32,7 @@ describe('LotCard', () => {
     const fixture = TestBed.createComponent(LotCard);
     fixture.componentRef.setInput('lot', {
       id: 1,
-      name: 'Parking Asnom 174',
+      name: 'Parking Novo Lisice 1',
       regularCapacity: 90,
       handicappedCapacity: 4,
       evCapacity: 2,

@@ -9,7 +9,7 @@ my own Spring Boot REST API. Operators check vehicles in and out, watch live occ
 see when the lot gets full. **Only the frontend is graded**; the backend just has to work
 and stay simple.
 
-The data is modelled on a real parking lot: Parking Asnom 174 (Aerodrom, Skopje), a free
+The data is modelled on a real parking lot: Parking Novo Lisice 1 (Aerodrom, Skopje), a free
 residential lot, open 24/7, with 96 spaces (90 regular, 4 handicapped, 2 EV). Occupancy
 is recorded by me in a counting sheet. Never invent occupancy counts or present generated
 data as observations.

@@ -19,7 +19,7 @@ arrivals and departures for that weekday and hour. If it is not likely to fill u
 says so. All times follow local time in North Macedonia (Europe/Skopje), including the
 daylight-saving changes.
 
-The data is modelled on a real parking lot: **Parking Asnom 174** in Aerodrom, Skopje, a
+The data is modelled on a real parking lot: **Parking Novo Lisice 1** in Aerodrom, Skopje, a
 residential lot where I park every day. It has 96 spaces (90 regular, 4 handicapped,
 2 EV charging) and is open 24/7. The lot is free, so the hourly rates in the app are
 example values. Occupancy is recorded in a counting sheet (date, time, occupied spaces
