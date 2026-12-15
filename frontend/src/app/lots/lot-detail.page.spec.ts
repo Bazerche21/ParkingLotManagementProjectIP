@@ -60,6 +60,7 @@ describe('LotDetailPage', () => {
     expect(page.querySelector('.stat-available .value')?.textContent).toContain('7');
     expect(page.querySelector('.stat-percent .value')?.textContent).toContain('93%');
     expect(page.querySelectorAll('app-occupancy-bar').length).toBe(3);
+    expect(page.querySelectorAll('app-lot-map .space.occupied').length).toBe(89);
   });
 
   it('says so when the lot does not exist', () => {

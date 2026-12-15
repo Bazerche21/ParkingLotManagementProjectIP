@@ -56,6 +56,13 @@
         }
 
         <div class="panels">
+          @if (occupancy(); as counts) {
+            <div class="panel wide">
+              <h2>Lot map</h2>
+              <app-lot-map [lot]="lot" [occupancy]="counts" />
+            </div>
+          }
+
           <div class="panel">
             <h2>Occupancy</h2>
             @for (row of rows(); track row.type) {

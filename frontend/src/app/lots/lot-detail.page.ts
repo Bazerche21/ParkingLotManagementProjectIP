@@ -9,6 +9,7 @@ import { LatestResponseGate } from '../shared/latest-response-gate';
 import { POLL_INTERVAL_MS } from '../shared/timing';
 import { CheckInForm, CheckInOption } from './check-in-form';
 import { Lot, Occupancy, VEHICLE_TYPES, totalCapacity } from './lot.models';
+import { LotMapView } from './lot-map-view';
 import { LotsService } from './lots.service';
 import { OccupancyBar } from './occupancy-bar';
 
@@ -20,7 +21,7 @@ type LoadState = 'loading' | 'loaded' | 'not-found' | 'error';
  */
 @Component({
   selector: 'app-lot-detail-page',
-  imports: [RouterLink, OccupancyBar, DatePipe, CheckInForm, ParkedList],
+  imports: [RouterLink, OccupancyBar, DatePipe, CheckInForm, ParkedList, LotMapView],
   templateUrl: './lot-detail.page.html',
   styleUrl: './lot-detail.page.scss',
 })
