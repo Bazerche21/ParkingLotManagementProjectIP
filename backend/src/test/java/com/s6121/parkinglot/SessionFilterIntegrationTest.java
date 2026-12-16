@@ -151,6 +151,41 @@ class SessionFilterIntegrationTest {
                 .andExpect(jsonPath("$.content[0].licensePlate").value("SK-CLOSED"));
     }
 
+    @Test
+    void listFiltersByPartOfThePlateIgnoringCapitalsAndSpaces() throws Exception {
+        // The sessions from setUp have plates like "SK-REGULAR-08:00" and "SK-EV-10:00".
+        mockMvc.perform(get("/sessions")
+                        .param("plate", "  sk-ev ")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].vehicleType").value("EV"));
+
+        mockMvc.perform(get("/sessions")
+                        .param("plate", "regular")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(2));
+    }
+
+    @Test
+    void listTreatsLikeWildcardsInThePlateAsNormalCharacters() throws Exception {
+        mockMvc.perform(get("/sessions")
+                        .param("plate", "%")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(0));
+    }
+
+    @Test
+    void listIgnoresAnEmptyPlateFilter() throws Exception {
+        mockMvc.perform(get("/sessions")
+                        .param("plate", "   ")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(3));
+    }
+
     private ParkingLot createLot(String name) {
         ParkingLot lot = new ParkingLot();
         lot.setName(name);

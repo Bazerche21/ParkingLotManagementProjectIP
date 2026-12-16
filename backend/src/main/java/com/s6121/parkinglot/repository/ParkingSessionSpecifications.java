@@ -26,6 +26,7 @@ public final class ParkingSessionSpecifications {
             Long lotId,
             VehicleType vehicleType,
             SessionStatus status,
+            String plate,
             OffsetDateTime startDate,
             OffsetDateTime endDate) {
         return (root, query, cb) -> {
@@ -40,6 +41,11 @@ public final class ParkingSessionSpecifications {
             if (status != null) {
                 predicates.add(cb.equal(root.get("status"), status));
             }
+            String platePart = normalizePlate(plate);
+            if (!platePart.isEmpty()) {
+                // Part of a plate, any capitals: "sk 12" finds "SK 1234 AB".
+                predicates.add(cb.like(cb.upper(root.<String>get("licencePlate")), "%" + escapeLike(platePart) + "%", '\\'));
+            }
             if (startDate != null) {
                 predicates.add(cb.greaterThanOrEqualTo(root.<OffsetDateTime>get("checkInAt"), startDate));
             }
@@ -48,5 +54,15 @@ public final class ParkingSessionSpecifications {
             }
             return cb.and(predicates.toArray(Predicate[]::new));
         };
+    }
+
+    /** The same clean-up the app does when it saves a plate: trimmed, single spaces, capitals. */
+    static String normalizePlate(String plate) {
+        return plate == null ? "" : plate.trim().replaceAll("\\s+", " ").toUpperCase();
+    }
+
+    /** % and _ are wildcards in LIKE; escape them so they are searched for literally. */
+    private static String escapeLike(String text) {
+        return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 }

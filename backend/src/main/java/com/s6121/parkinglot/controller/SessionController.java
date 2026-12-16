@@ -49,10 +49,11 @@ public class SessionController {
             @RequestParam(required = false) Long lotId,
             @RequestParam(required = false)VehicleType vehicleType,
             @RequestParam(required = false) SessionStatus status,
+            @RequestParam(required = false) String plate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)OffsetDateTime startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)OffsetDateTime endDate,
             Pageable pageable ){
-        return ResponseEntity.ok(sessionService.getSessions(lotId, vehicleType, status, startDate, endDate, pageable));
+        return ResponseEntity.ok(sessionService.getSessions(lotId, vehicleType, status, plate, startDate, endDate, pageable));
     }
 
     @DeleteMapping("/{id}")
