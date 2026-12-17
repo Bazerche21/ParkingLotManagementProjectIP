@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { environment } from '../../environments/environment';
+import { NO_FILTERS } from './session-filters';
 import { ParkingSession } from './session.models';
 import { SessionsService } from './sessions.service';
 
@@ -65,5 +66,33 @@ describe('SessionsService', () => {
     request.flush({ content: [{ id: 3 }], totalElements: 17 });
 
     expect(count).toBe(17);
+  });
+
+  it('searches with only the filters that are set, turning page 1 into page 0 for the API', () => {
+    service.searchSessions({ ...NO_FILTERS, status: 'ACTIVE' }, 20).subscribe();
+
+    const request = http.expectOne((r) => r.url === `${environment.apiUrl}/sessions`);
+    expect(request.request.params.keys().sort()).toEqual(['page', 'size', 'sort', 'status']);
+    expect(request.request.params.get('page')).toBe('0');
+    expect(request.request.params.get('size')).toBe('20');
+    request.flush({ content: [], totalElements: 0, totalPages: 0, number: 0 });
+  });
+
+  it('sends every filter, with whole days as start and end moments', () => {
+    service
+      .searchSessions(
+        { lot: 1, plate: 'SK 1', type: 'EV', status: 'CLOSED', from: '2026-12-01', to: '2026-12-15', page: 3 },
+        20,
+      )
+      .subscribe();
+
+    const params = http.expectOne((r) => r.url === `${environment.apiUrl}/sessions`).request.params;
+    expect(params.get('page')).toBe('2');
+    expect(params.get('lotId')).toBe('1');
+    expect(params.get('plate')).toBe('SK 1');
+    expect(params.get('vehicleType')).toBe('EV');
+    expect(params.get('status')).toBe('CLOSED');
+    expect(params.get('startDate')).toBe(new Date(2026, 11, 1).toISOString());
+    expect(params.get('endDate')).toBe(new Date(2026, 11, 15, 23, 59, 59, 999).toISOString());
   });
 });

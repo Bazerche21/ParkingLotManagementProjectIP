@@ -1,0 +1,140 @@
+<section aria-labelledby="sessions-title">
+  <header class="page-head">
+    <h1 id="sessions-title">Sessions</h1>
+    <p class="subtitle">Every car checked in, parked now or already gone. Filters are kept in the address, so you can share a view.</p>
+  </header>
+
+  <form class="filters" [formGroup]="form" role="search" aria-label="Filter sessions">
+    <label>
+      Lot
+      <select formControlName="lot">
+        <option value="">All lots</option>
+        @for (lot of lots(); track lot.id) {
+          <option [value]="lot.id">{{ lot.name }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Plate
+      <input type="search" formControlName="plate" placeholder="e.g. SK 12" autocomplete="off" />
+    </label>
+    <label>
+      Type
+      <select formControlName="type">
+        <option value="">All types</option>
+        @for (type of vehicleTypes; track type.type) {
+          <option [value]="type.type">{{ type.label }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Status
+      <select formControlName="status">
+        <option value="">Any</option>
+        @for (status of statuses; track status.value) {
+          <option [value]="status.value">{{ status.label }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Checked in from
+      <input type="date" formControlName="from" [attr.aria-invalid]="dateError()" [attr.aria-describedby]="dateError() ? 'date-error' : null" />
+    </label>
+    <label>
+      to
+      <input type="date" formControlName="to" [attr.aria-invalid]="dateError()" [attr.aria-describedby]="dateError() ? 'date-error' : null" />
+    </label>
+    @if (isFiltered()) {
+      <button type="button" class="secondary clear" (click)="clearFilters()">Clear filters</button>
+    }
+  </form>
+  @if (dateError()) {
+    <p id="date-error" class="form-error" role="alert">The "from" day must be on or before the "to" day.</p>
+  }
+
+  <div class="panel">
+    @switch (state()) {
+      @case ('loading') {
+        <p class="muted" role="status">Loading sessions…</p>
+      }
+      @case ('error') {
+        <div role="alert">
+          <p>The sessions could not be loaded.</p>
+          <button type="button" class="secondary" (click)="retry()">Try again</button>
+        </div>
+      }
+      @case ('loaded') {
+        @if (sessions().length === 0) {
+          <div class="empty">
+            @if (isFiltered()) {
+              <p>No sessions match these filters.</p>
+              <button type="button" class="secondary" (click)="clearFilters()">Clear filters</button>
+            } @else {
+              <p>No cars have been checked in yet.</p>
+            }
+          </div>
+        } @else {
+          <p class="summary" role="status">
+            {{ total() }} {{ total() === 1 ? 'session' : 'sessions' }} · page {{ filters().page }} of {{ pageCount() }}
+          </p>
+          <div class="table-scroll">
+            <table>
+              <caption class="visually-hidden">Parking sessions, newest check-in first</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Plate</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Lot</th>
+                  <th scope="col">Checked in</th>
+                  <th scope="col">Checked out</th>
+                  <th scope="col">Stay</th>
+                  <th scope="col" class="number">Fee</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (session of sessions(); track session.id) {
+                  <tr>
+                    <td><span class="plate">{{ session.licensePlate }}</span></td>
+                    <td>
+                      <span [class]="'type-pill ' + session.vehicleType.toLowerCase()">{{ labelFor(session.vehicleType) }}</span>
+                    </td>
+                    <td>{{ session.lotName }}</td>
+                    <td>{{ session.checkInAt | date: 'd MMM yyyy, HH:mm' }}</td>
+                    <td>{{ session.checkOutAt ? (session.checkOutAt | date: 'd MMM yyyy, HH:mm') : '–' }}</td>
+                    <td>{{ stayOf(session) }}</td>
+                    <td class="number">{{ session.totalFee === null ? '–' : (session.totalFee | number: '1.2-2') }}</td>
+                    <td>
+                      @if (session.status === 'ACTIVE') {
+                        <span class="status parked">Parked</span>
+                      } @else {
+                        <span class="status left">Left</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (pageCount() > 1) {
+            <nav class="pages" aria-label="Pages">
+              <button type="button" class="secondary" [disabled]="filters().page <= 1" (click)="goToPage(filters().page - 1)">
+                ← Newer
+              </button>
+              <span>Page {{ filters().page }} of {{ pageCount() }}</span>
+              <button
+                type="button"
+                class="secondary"
+                [disabled]="filters().page >= pageCount()"
+                (click)="goToPage(filters().page + 1)"
+              >
+                Older →
+              </button>
+            </nav>
+          }
+        }
+      }
+    }
+  </div>
+</section>

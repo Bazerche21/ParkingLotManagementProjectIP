@@ -2,12 +2,16 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { endOfDayText, SessionFilters, startOfDayText } from './session-filters';
 import { CheckOutRequest, ParkingSession } from './session.models';
 
 /** The part of a Spring page that the app uses. */
-interface Page<T> {
+export interface Page<T> {
   content: T[];
   totalElements: number;
+  totalPages: number;
+  /** The page number, counted from 0. */
+  number: number;
 }
 
 /** A lot has at most a few hundred spaces, so one page holds every parked car. */
@@ -46,6 +50,24 @@ export class SessionsService {
     return this.http
       .get<Page<ParkingSession>>(`${environment.apiUrl}/sessions`, { params })
       .pipe(map((page) => page.totalElements));
+  }
+
+  /**
+   * One page of sessions matching the filters, newest check-in first. The date filters
+   * look at the check-in time: "from" starts at midnight, "to" ends at the last moment of that day.
+   */
+  searchSessions(filters: SessionFilters, pageSize: number): Observable<Page<ParkingSession>> {
+    let params = new HttpParams()
+      .set('page', filters.page - 1)
+      .set('size', pageSize)
+      .set('sort', 'checkInAt,desc');
+    if (filters.lot !== null) params = params.set('lotId', filters.lot);
+    if (filters.plate) params = params.set('plate', filters.plate);
+    if (filters.type) params = params.set('vehicleType', filters.type);
+    if (filters.status) params = params.set('status', filters.status);
+    if (filters.from) params = params.set('startDate', startOfDayText(filters.from).toISOString());
+    if (filters.to) params = params.set('endDate', endOfDayText(filters.to).toISOString());
+    return this.http.get<Page<ParkingSession>>(`${environment.apiUrl}/sessions`, { params });
   }
 
   /** Ends a session. The backend works out the fee. */
