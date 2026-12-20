@@ -2,7 +2,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subject, catchError, debounceTime, map, of, startWith, switchMap, tap } from 'rxjs';
 import { Lot, VEHICLE_TYPES, VehicleType } from '../lots/lot.models';
 import { LotsService } from '../lots/lots.service';
@@ -31,7 +31,7 @@ type Result = { ok: true; page: Page<ParkingSession> } | { ok: false };
  */
 @Component({
   selector: 'app-sessions-page',
-  imports: [ReactiveFormsModule, DatePipe, DecimalPipe],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, DecimalPipe],
   templateUrl: './sessions.page.html',
   styleUrl: './sessions.page.scss',
 })

@@ -106,8 +106,16 @@ tbody tr:hover {
   text-align: right;
 }
 
+a.plate:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
 .plate {
+  display: inline-block;
   padding: 0.1rem 0.5rem;
+  color: var(--color-text);
+  text-decoration: none;
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   font-weight: 700;
   letter-spacing: 0.05em;

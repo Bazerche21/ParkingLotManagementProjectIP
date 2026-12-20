@@ -1,0 +1,189 @@
+.back {
+  margin: 0 0 1rem;
+}
+
+.back a,
+.details a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.back a:hover,
+.details a:hover {
+  text-decoration: underline;
+}
+
+.card {
+  max-width: 44rem;
+  padding: 1.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h1 {
+  margin: 0;
+}
+
+.plate {
+  display: inline-block;
+  padding: 0.2rem 0.75rem;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  background: var(--color-background);
+  border: 2px solid var(--color-text);
+  border-radius: 8px;
+}
+
+.status {
+  padding: 0.25rem 0.8rem;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.status.parked {
+  color: var(--color-free);
+  background: color-mix(in srgb, var(--color-free) 12%, transparent);
+}
+
+.status.left {
+  color: var(--color-muted);
+  background: var(--color-background);
+}
+
+.message {
+  margin: 1rem 0 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius);
+}
+
+.message.success {
+  color: var(--color-free);
+  background: color-mix(in srgb, var(--color-free) 10%, transparent);
+}
+
+.message.error {
+  color: var(--color-error);
+  background: color-mix(in srgb, var(--color-error) 8%, transparent);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0;
+  padding: 1rem 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+dt {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.type-pill {
+  padding: 0.05rem 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--pill-color);
+  background: color-mix(in srgb, var(--pill-color) 12%, transparent);
+  border-radius: 999px;
+}
+
+.type-pill.regular { --pill-color: var(--color-regular); }
+.type-pill.handicapped { --pill-color: var(--color-handicapped); }
+.type-pill.ev { --pill-color: var(--color-ev); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.primary {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+}
+
+button.secondary {
+  color: var(--color-accent);
+  background: transparent;
+  border: 1px solid var(--color-accent);
+}
+
+button.danger {
+  color: #ffffff;
+  background: var(--color-error);
+  border: 1px solid var(--color-error);
+}
+
+button.danger-outline {
+  color: var(--color-error);
+  background: transparent;
+  border: 1px solid var(--color-error);
+}
+
+.confirm {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--color-error) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-error) 40%, transparent);
+  border-radius: var(--radius);
+}
+
+.confirm p {
+  margin: 0 0 0.6rem;
+}
+
+.state {
+  padding: 2rem;
+  text-align: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.state h1 {
+  font-size: 1.25rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

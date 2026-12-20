@@ -70,6 +70,19 @@ export class SessionsService {
     return this.http.get<Page<ParkingSession>>(`${environment.apiUrl}/sessions`, { params });
   }
 
+  /** One session by its id. Deleted sessions answer 404, like sessions that never existed. */
+  getSession(id: number): Observable<ParkingSession> {
+    return this.http.get<ParkingSession>(`${environment.apiUrl}/sessions/${id}`);
+  }
+
+  /**
+   * Deletes a session (managers only). The backend only hides it: it disappears from lists
+   * and reports but stays in the database, and the audit log records who did it.
+   */
+  deleteSession(id: number): Observable<void> {
+    return this.http.delete<void>(`${environment.apiUrl}/sessions/${id}`);
+  }
+
   /** Ends a session. The backend works out the fee. */
   checkOut(sessionId: number, now: Date = new Date()): Observable<ParkingSession> {
     const body: CheckOutRequest = { checkOutAt: now.toISOString() };

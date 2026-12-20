@@ -188,6 +188,12 @@ describe('SessionsPage', () => {
     expect(view.querySelector('tbody')?.textContent).toContain('SK 5 AB');
   });
 
+  it('links each plate to its session', () => {
+    const link = render().querySelector('tbody a.plate');
+
+    expect(link?.getAttribute('href')).toBe('/sessions/1');
+  });
+
   it('fills the lot drop-down with the lots', () => {
     const options = Array.from(render().querySelectorAll('select[formControlName="lot"] option'));
 

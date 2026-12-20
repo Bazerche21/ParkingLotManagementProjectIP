@@ -95,4 +95,23 @@ describe('SessionsService', () => {
     expect(params.get('startDate')).toBe(new Date(2026, 11, 1).toISOString());
     expect(params.get('endDate')).toBe(new Date(2026, 11, 15, 23, 59, 59, 999).toISOString());
   });
+
+  it('gets one session by its id', () => {
+    let found: ParkingSession | undefined;
+
+    service.getSession(7).subscribe((result) => (found = result));
+    const request = http.expectOne(`${environment.apiUrl}/sessions/7`);
+    expect(request.request.method).toBe('GET');
+    request.flush({ id: 7 });
+
+    expect(found?.id).toBe(7);
+  });
+
+  it('deletes a session', () => {
+    service.deleteSession(7).subscribe();
+
+    const request = http.expectOne(`${environment.apiUrl}/sessions/7`);
+    expect(request.request.method).toBe('DELETE');
+    request.flush(null, { status: 204, statusText: 'No Content' });
+  });
 });

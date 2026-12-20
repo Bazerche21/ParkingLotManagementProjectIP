@@ -95,7 +95,11 @@
               <tbody>
                 @for (session of sessions(); track session.id) {
                   <tr>
-                    <td><span class="plate">{{ session.licensePlate }}</span></td>
+                    <td>
+                      <a class="plate" [routerLink]="['/sessions', session.id]" [attr.aria-label]="'Open the session of ' + session.licensePlate">{{
+                        session.licensePlate
+                      }}</a>
+                    </td>
                     <td>
                       <span [class]="'type-pill ' + session.vehicleType.toLowerCase()">{{ labelFor(session.vehicleType) }}</span>
                     </td>

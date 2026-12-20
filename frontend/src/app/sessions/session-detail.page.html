@@ -1,0 +1,98 @@
+<p class="back"><a routerLink="/sessions">← All sessions</a></p>
+
+@switch (state()) {
+  @case ('loading') {
+    <p class="state" role="status">Loading the session…</p>
+  }
+  @case ('not-found') {
+    <div class="state" role="alert">
+      <h1>Session not found</h1>
+      <p>This session does not exist or has been deleted.</p>
+    </div>
+  }
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>The session could not be loaded. Please try again.</p>
+      <button type="button" class="primary" (click)="load()">Try again</button>
+    </div>
+  }
+  @case ('loaded') {
+    @if (session(); as session) {
+      <section class="card" aria-labelledby="session-title">
+        <header class="head">
+          <h1 id="session-title">
+            <span class="visually-hidden">Session of</span>
+            <span class="plate">{{ session.licensePlate }}</span>
+          </h1>
+          @if (session.status === 'ACTIVE') {
+            <span class="status parked">Parked now</span>
+          } @else {
+            <span class="status left">Left</span>
+          }
+        </header>
+
+        @if (message(); as message) {
+          <p [class]="'message ' + message.kind" [attr.role]="message.kind === 'error' ? 'alert' : 'status'">
+            {{ message.text }}
+          </p>
+        }
+
+        <dl class="details">
+          <div>
+            <dt>Lot</dt>
+            <dd><a [routerLink]="['/lots', session.lotId]">{{ session.lotName }}</a></dd>
+          </div>
+          <div>
+            <dt>Type</dt>
+            <dd><span [class]="'type-pill ' + session.vehicleType.toLowerCase()">{{ typeLabel() }}</span></dd>
+          </div>
+          <div>
+            <dt>Checked in</dt>
+            <dd>{{ session.checkInAt | date: 'd MMM yyyy, HH:mm' }}</dd>
+          </div>
+          <div>
+            <dt>Checked out</dt>
+            <dd>{{ session.checkOutAt ? (session.checkOutAt | date: 'd MMM yyyy, HH:mm') : 'Still parked' }}</dd>
+          </div>
+          <div>
+            <dt>{{ session.checkOutAt ? 'Stayed' : 'Parked for' }}</dt>
+            <dd>{{ stay() }}</dd>
+          </div>
+          <div>
+            <dt>Fee</dt>
+            <dd>{{ session.totalFee === null ? 'Worked out at check-out' : (session.totalFee | number: '1.2-2') }}</dd>
+          </div>
+        </dl>
+
+        <div class="actions">
+          @if (session.status === 'ACTIVE') {
+            <button type="button" class="primary" [disabled]="busy() !== null" (click)="checkOut()">
+              {{ busy() === 'check-out' ? 'Checking out…' : 'Check out' }}
+            </button>
+          }
+          @if (isManager() && !confirmingDelete()) {
+            <button type="button" class="danger-outline" [disabled]="busy() !== null" (click)="askToDelete()">
+              Delete session
+            </button>
+          }
+        </div>
+
+        @if (isManager() && confirmingDelete()) {
+          <div class="confirm" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+            <p id="confirm-title"><strong>Delete the session of {{ session.licensePlate }}?</strong></p>
+            <p id="confirm-text">
+              It will disappear from the lists, the counts and the reports. It stays in the database and the
+              audit log records that you deleted it.
+            </p>
+            <div class="actions">
+              <button type="button" class="danger" [disabled]="busy() !== null" (click)="confirmDelete()">
+                {{ busy() === 'delete' ? 'Deleting…' : 'Yes, delete' }}
+              </button>
+              <button type="button" class="secondary" [disabled]="busy() !== null" (click)="cancelDelete()">Cancel</button>
+            </div>
+          </div>
+        }
+      </section>
+    }
+  }
+}

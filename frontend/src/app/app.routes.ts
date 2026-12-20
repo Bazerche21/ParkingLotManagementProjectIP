@@ -4,6 +4,7 @@ import { LoginPage } from './login/login.page';
 import { LotDetailPage } from './lots/lot-detail.page';
 import { LotListPage } from './lots/lot-list.page';
 import { LotMapPage } from './lots/lot-map.page';
+import { SessionDetailPage } from './sessions/session-detail.page';
 import { SessionsPage } from './sessions/sessions.page';
 
 export const routes: Routes = [
@@ -31,6 +32,12 @@ export const routes: Routes = [
     component: SessionsPage,
     canActivate: [authGuard],
     title: 'Sessions · Parking Dashboard',
+  },
+  {
+    path: 'sessions/:id',
+    component: SessionDetailPage,
+    canActivate: [authGuard],
+    title: 'Session · Parking Dashboard',
   },
   { path: '**', redirectTo: '' },
 ];

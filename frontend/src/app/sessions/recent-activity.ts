@@ -1,5 +1,6 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { VEHICLE_TYPES, VehicleType } from '../lots/lot.models';
 import { formatDuration, ParkingSession } from './session.models';
 
@@ -9,7 +10,7 @@ import { formatDuration, ParkingSession } from './session.models';
  */
 @Component({
   selector: 'app-recent-activity',
-  imports: [DatePipe, DecimalPipe],
+  imports: [RouterLink, DatePipe, DecimalPipe],
   template: `
     @if (sessions().length === 0) {
       <p class="muted">No cars have been checked in yet.</p>
@@ -17,7 +18,9 @@ import { formatDuration, ParkingSession } from './session.models';
       <ol class="activity">
         @for (session of sessions(); track session.id) {
           <li>
-            <span class="plate">{{ session.licensePlate }}</span>
+            <a class="plate" [routerLink]="['/sessions', session.id]" [attr.aria-label]="'Open the session of ' + session.licensePlate">{{
+              session.licensePlate
+            }}</a>
             <span class="what">
               <span [class]="'type-pill ' + session.vehicleType.toLowerCase()">{{ labelFor(session.vehicleType) }}</span>
               @if (showLot()) {
@@ -62,13 +65,20 @@ import { formatDuration, ParkingSession } from './session.models';
       border-bottom: none;
     }
     .plate {
+      justify-self: start;
       padding: 0.1rem 0.5rem;
+      color: var(--color-text);
+      text-decoration: none;
       font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
       font-weight: 700;
       letter-spacing: 0.05em;
       background: var(--color-background);
       border: 1px solid var(--color-border);
       border-radius: 6px;
+    }
+    a.plate:hover {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
     }
     .what {
       display: flex;

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { ParkingSession } from './session.models';
 import { RecentActivity } from './recent-activity';
 
@@ -19,6 +20,10 @@ function session(overrides: Partial<ParkingSession>): ParkingSession {
 
 describe('RecentActivity', () => {
   let fixture: ComponentFixture<RecentActivity>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [RecentActivity], providers: [provideRouter([])] });
+  });
 
   function render(sessions: ParkingSession[], showLot = false): HTMLElement {
     fixture = TestBed.createComponent(RecentActivity);
@@ -61,5 +66,11 @@ describe('RecentActivity', () => {
 
   it('says so when there are no sessions yet', () => {
     expect(render([]).textContent).toContain('No cars have been checked in yet');
+  });
+
+  it('links each plate to its session', () => {
+    const link = render([session({ id: 42 })]).querySelector('a.plate');
+
+    expect(link?.getAttribute('href')).toBe('/sessions/42');
   });
 });
