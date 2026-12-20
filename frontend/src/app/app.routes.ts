@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { AnalyticsPage } from './analytics/analytics.page';
 import { authGuard, guestGuard } from './auth/auth.guards';
 import { LoginPage } from './login/login.page';
 import { LotDetailPage } from './lots/lot-detail.page';
@@ -38,6 +39,12 @@ export const routes: Routes = [
     component: SessionDetailPage,
     canActivate: [authGuard],
     title: 'Session · Parking Dashboard',
+  },
+  {
+    path: 'analytics',
+    component: AnalyticsPage,
+    canActivate: [authGuard],
+    title: 'Analytics · Parking Dashboard',
   },
   { path: '**', redirectTo: '' },
 ];

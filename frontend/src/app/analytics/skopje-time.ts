@@ -57,3 +57,15 @@ export function skopjeDayKey(moment: Date): string {
   const t = toSkopjeTime(moment);
   return `${t.year}-${String(t.month).padStart(2, '0')}-${String(t.day).padStart(2, '0')}`;
 }
+
+const clockFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: LOT_TIME_ZONE,
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** A moment as "HH:mm" on a clock in Skopje, whatever time zone the browser is in. */
+export function formatSkopjeClock(moment: Date): string {
+  return clockFormatter.format(moment);
+}

@@ -1,4 +1,4 @@
-import { skopjeDayKey, toSkopjeTime } from './skopje-time';
+import { formatSkopjeClock, skopjeDayKey, toSkopjeTime } from './skopje-time';
 
 describe('Skopje time', () => {
   it('is one hour ahead of UTC in winter', () => {
@@ -35,5 +35,10 @@ describe('Skopje time', () => {
   it('follows the autumn change: 02:00–03:00 happens twice on 25 October 2026', () => {
     expect(toSkopjeTime(new Date('2026-10-25T00:30:00Z')).hour).toBe(2);
     expect(toSkopjeTime(new Date('2026-10-25T01:30:00Z')).hour).toBe(2);
+  });
+
+  it('writes a moment as a Skopje clock time', () => {
+    expect(formatSkopjeClock(new Date('2026-12-15T17:05:00Z'))).toBe('18:05');
+    expect(formatSkopjeClock(new Date('2026-07-15T17:05:00Z'))).toBe('19:05');
   });
 });

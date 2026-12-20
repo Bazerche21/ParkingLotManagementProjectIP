@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { environment } from '../../environments/environment';
 import { NO_FILTERS } from './session-filters';
 import { ParkingSession } from './session.models';
-import { SessionsService } from './sessions.service';
+import { ANALYTICS_PAGE_SIZE, SessionsService } from './sessions.service';
 
 describe('SessionsService', () => {
   let http: HttpTestingController;
@@ -113,5 +113,15 @@ describe('SessionsService', () => {
     const request = http.expectOne(`${environment.apiUrl}/sessions/7`);
     expect(request.request.method).toBe('DELETE');
     request.flush(null, { status: 204, statusText: 'No Content' });
+  });
+
+  it('asks for the sessions of one lot since a moment, oldest first, in one big page', () => {
+    service.getSessionsSince(1, new Date('2026-11-01T00:00:00Z')).subscribe();
+
+    const params = http.expectOne((r) => r.url === `${environment.apiUrl}/sessions`).request.params;
+    expect(params.get('lotId')).toBe('1');
+    expect(params.get('startDate')).toBe('2026-11-01T00:00:00.000Z');
+    expect(params.get('size')).toBe(String(ANALYTICS_PAGE_SIZE));
+    expect(params.get('sort')).toBe('checkInAt,asc');
   });
 });

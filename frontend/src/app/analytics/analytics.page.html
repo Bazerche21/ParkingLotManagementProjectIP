@@ -1,0 +1,136 @@
+<section aria-labelledby="analytics-title">
+  <header class="page-head">
+    <div>
+      <h1 id="analytics-title">Analytics</h1>
+      <p class="subtitle">When the lot is busy, how long cars stay and when it is likely to be full. All times are Skopje time.</p>
+    </div>
+    @if (lots().length > 0) {
+      <div class="controls">
+        @if (lots().length > 1) {
+          <label>
+            Lot
+            <select [value]="lotId()" (change)="chooseLot($any($event.target).value)">
+              @for (lot of lots(); track lot.id) {
+                <option [value]="lot.id" [selected]="lot.id === lotId()">{{ lot.name }}</option>
+              }
+            </select>
+          </label>
+        }
+        <label>
+          Period
+          <select (change)="choosePeriod($any($event.target).value)">
+            @for (weeks of periods; track weeks) {
+              <option [value]="weeks" [selected]="weeks === period()">Last {{ weeks }} weeks</option>
+            }
+          </select>
+        </label>
+      </div>
+    }
+  </header>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="state" role="status">Loading the analytics…</p>
+    }
+    @case ('error') {
+      <div class="state" role="alert">
+        <p>The analytics could not be loaded.</p>
+        <button type="button" class="secondary" (click)="retry()">Try again</button>
+      </div>
+    }
+    @case ('no-lots') {
+      <div class="state">
+        <p>There are no parking lots yet, so there is nothing to analyse.</p>
+      </div>
+    }
+    @case ('loaded') {
+      @if (data(); as data) {
+        @if (lot(); as lot) {
+          <p class="lot-line">
+            <strong>{{ lot.name }}</strong> · {{ data.sessions.length }}
+            {{ data.sessions.length === 1 ? 'session' : 'sessions' }} in the last {{ period() }} weeks
+          </p>
+        }
+        @if (data.cut) {
+          <p class="warning" role="status">
+            There were more sessions than can be loaded at once; the oldest are left out. Choose a shorter period for
+            exact numbers.
+          </p>
+        }
+
+        <div class="grid">
+          <article class="card forecast" aria-labelledby="forecast-title">
+            <h2 id="forecast-title">Expected full</h2>
+            @if (forecast(); as forecast) {
+              @switch (forecast.kind) {
+                @case ('full-now') {
+                  <p class="big full">Full now</p>
+                  <p class="muted">All {{ forecast.capacity }} spaces are taken.</p>
+                }
+                @case ('fills-at') {
+                  <p class="big busy">About {{ forecast.clock }}</p>
+                  <p class="muted">
+                    {{ forecast.occupiedNow }} of {{ forecast.capacity }} spaces are taken now. On a typical
+                    {{ forecast.weekday }}, the rest fill up by then.
+                  </p>
+                }
+                @case ('not-today') {
+                  <p class="big calm">Not expected to fill today</p>
+                  <p class="muted">
+                    {{ forecast.occupiedNow }} of {{ forecast.capacity }} spaces are taken now. On a typical
+                    {{ forecast.weekday }}, enough cars leave to keep spaces free until midnight.
+                  </p>
+                }
+                @case ('not-enough-data') {
+                  <p class="big">Not enough data yet</p>
+                  <p class="muted">There is no earlier {{ forecast.weekday }} in this period to learn from.</p>
+                }
+              }
+              <p class="note">An estimate from the past {{ period() }} weeks, not a promise.</p>
+            } @else {
+              <p class="muted">The live numbers could not be loaded, so there is no estimate right now.</p>
+            }
+          </article>
+
+          <article class="card" aria-labelledby="stay-title">
+            <h2 id="stay-title">Average stay</h2>
+            <ul class="stays">
+              @for (stay of stays(); track stay.type) {
+                <li>
+                  <span class="stay-label">{{ stay.label }}</span>
+                  <span class="stay-bar" aria-hidden="true">
+                    <span [class]="'fill ' + stay.type.toLowerCase()" [style.width.%]="stay.width"></span>
+                  </span>
+                  <span class="stay-value">
+                    @if (stay.averageMinutes === null) {
+                      No data
+                    } @else {
+                      {{ formatMinutes(stay.averageMinutes) }}
+                      <span class="muted">({{ stay.count }} {{ stay.count === 1 ? 'stay' : 'stays' }})</span>
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+            <p class="note">Only cars that have left; a parked car has no length of stay yet.</p>
+          </article>
+
+          <article class="card wide" aria-labelledby="heatmap-title">
+            <h2 id="heatmap-title">Busy hours</h2>
+            <p class="muted">How many cars were parked in each hour of the week, added up over the period.</p>
+            @if (heatmap(); as heatmap) {
+              @if (heatmap.max === 0) {
+                <p class="empty">No cars were parked in this period yet.</p>
+              } @else {
+                <app-heatmap-grid
+                  [heatmap]="heatmap"
+                  [caption]="'Cars parked per weekday and hour in Skopje time, last ' + period() + ' weeks'"
+                />
+              }
+            }
+          </article>
+        </div>
+      }
+    }
+  }
+</section>
