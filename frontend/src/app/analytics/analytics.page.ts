@@ -10,6 +10,9 @@ import { averageStayByType } from './average-stay';
 import { expectedFullAt } from './expected-full';
 import { buildHeatmap } from './heatmap';
 import { HeatmapGrid } from './heatmap-grid';
+import { isCountedLot } from './observed-counts';
+import { OBSERVED_COUNTS } from './observed-counts.data';
+import { ObservedCountsCard } from './observed-counts-card';
 import { WEEKDAY_NAMES, formatSkopjeClock, toSkopjeTime } from './skopje-time';
 
 /** The periods the page offers, in weeks. */
@@ -36,7 +39,7 @@ interface Loaded {
  */
 @Component({
   selector: 'app-analytics-page',
-  imports: [HeatmapGrid],
+  imports: [HeatmapGrid, ObservedCountsCard],
   templateUrl: './analytics.page.html',
   styleUrl: './analytics.page.scss',
 })
@@ -55,6 +58,12 @@ export class AnalyticsPage implements OnInit {
   protected readonly data = signal<Loaded | null>(null);
 
   protected readonly lot = computed(() => this.lots().find((lot) => lot.id === this.lotId()) ?? null);
+
+  /** My hand counts, only for the lot they were made at. */
+  protected readonly observedCounts = computed(() => {
+    const lot = this.lot();
+    return lot && isCountedLot(lot) ? OBSERVED_COUNTS : null;
+  });
 
   protected readonly heatmap = computed(() => {
     const data = this.data();

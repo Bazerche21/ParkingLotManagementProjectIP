@@ -189,4 +189,15 @@ describe('AnalyticsPage', () => {
     expect(render().textContent).toContain('There are no parking lots yet');
     expect(getSessionsSince).not.toHaveBeenCalled();
   });
+
+  it('shows my hand counts for the lot they were made at, and not for another lot', () => {
+    const counted: Lot = { id: 1, name: 'Parking Novo Lisice 1', regularCapacity: 90, handicappedCapacity: 4, evCapacity: 2 };
+    getLots.and.returnValue(of([counted, OTHER_LOT]));
+
+    expect(render({ lot: '1' }).querySelector('app-observed-counts-card')).not.toBeNull();
+  });
+
+  it('does not show the hand counts for a lot with other spaces', () => {
+    expect(render().querySelector('app-observed-counts-card')).toBeNull();
+  });
 });

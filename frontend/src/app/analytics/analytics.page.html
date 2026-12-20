@@ -129,6 +129,12 @@
               }
             }
           </article>
+
+          @if (observedCounts(); as counts) {
+            <article class="card wide observed" aria-labelledby="observed-title">
+              <app-observed-counts-card [counts]="counts" />
+            </article>
+          }
         </div>
       }
     }

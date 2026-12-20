@@ -183,3 +183,7 @@ button.secondary {
   border-radius: var(--radius);
   cursor: pointer;
 }
+
+.observed {
+  border-left: 4px solid var(--color-warning);
+}
