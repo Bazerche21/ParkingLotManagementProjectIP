@@ -131,6 +131,8 @@ public class SecurityConfig {
                         .requestMatchers("/rates/**", "/reports/**", "/audit-logs/**").hasRole("MANAGER")
                         .requestMatchers(HttpMethod.DELETE, "/sessions/**").hasRole("MANAGER")
                         .requestMatchers(HttpMethod.POST, "/lots/**").hasRole("MANAGER")
+                        // Without this rule, editing a lot would fall under anyRequest() and attendants could do it.
+                        .requestMatchers(HttpMethod.PUT, "/lots/**").hasRole("MANAGER")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> jwt.decoder(jwtDecoder)

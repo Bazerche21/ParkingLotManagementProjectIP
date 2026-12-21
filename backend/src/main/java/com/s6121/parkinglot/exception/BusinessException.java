@@ -10,6 +10,10 @@ public class BusinessException extends RuntimeException{
     public static final String LOT_FULL = "LOT_FULL";
     /** The plate is already parked (in any lot) and has not been checked out. */
     public static final String ALREADY_PARKED = "ALREADY_PARKED";
+    /** Another lot already has this name. */
+    public static final String DUPLICATE_NAME = "DUPLICATE_NAME";
+    /** A capacity would be smaller than the cars of that type parked right now. */
+    public static final String CAPACITY_BELOW_PARKED = "CAPACITY_BELOW_PARKED";
     /** Any other rule. */
     public static final String CONFLICT = "CONFLICT";
 

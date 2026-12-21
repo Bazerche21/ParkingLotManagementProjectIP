@@ -45,6 +45,12 @@ public class LotController {
         return ResponseEntity.status(HttpStatus.CREATED).body(parkingLotService.createLot(request));
     }
 
+    @PutMapping("/{id}")
+    @Operation(summary = "Change a parking lot's name and capacities (managers only)")
+    public ResponseEntity<LotResponse> updateLot(@PathVariable Long id, @Valid @RequestBody CreateLotRequest request){
+        return ResponseEntity.ok(parkingLotService.updateLot(id, request));
+    }
+
     @PostMapping("/{id}/check-in")
     @Operation(summary = "Check in a vehicle to the parking lot")
     public ResponseEntity<SessionResponse> checkIn(

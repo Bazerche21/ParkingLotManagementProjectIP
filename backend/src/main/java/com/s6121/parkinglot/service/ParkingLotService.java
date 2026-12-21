@@ -40,8 +40,12 @@ public class ParkingLotService {
 
     @Transactional
     public LotResponse createLot( CreateLotRequest request ){
+        String name = cleanName(request.getName());
+        if (parkingLotRepository.existsByNameIgnoreCaseAndDeletedAtIsNull(name)) {
+            throw duplicateName(name);
+        }
         ParkingLot lot = new ParkingLot();
-        lot.setName(request.getName());
+        lot.setName(name);
         lot = parkingLotRepository.save(lot);
 
         saveCapacity(lot, VehicleType.REGULAR, request.getRegularCapacity());
@@ -52,6 +56,62 @@ public class ParkingLotService {
 
         return toResponse(lot, request.getRegularCapacity(), request.getHandicappedCapacity(), request.getEvCapacity());
 
+    }
+
+    /**
+     * Changes a lot's name and spaces. The name must stay unique, and no vehicle type can get
+     * fewer spaces than cars of that type parked right now: those cars would have nowhere to be.
+     */
+    @Transactional
+    public LotResponse updateLot(Long lotId, CreateLotRequest request) {
+        ParkingLot lot = parkingLotRepository.findByIdAndDeletedAtIsNull(lotId)
+                .orElseThrow(() -> new NotFoundException("Parking lot not found with id: " + lotId));
+
+        String name = cleanName(request.getName());
+        if (parkingLotRepository.existsByNameIgnoreCaseAndDeletedAtIsNullAndIdNot(name, lotId)) {
+            throw duplicateName(name);
+        }
+
+        Map<VehicleType, Integer> wanted = Map.of(
+                VehicleType.REGULAR, request.getRegularCapacity(),
+                VehicleType.HANDICAPPED, request.getHandicappedCapacity(),
+                VehicleType.EV, request.getEvCapacity());
+        for (VehicleType type : VehicleType.values()) {
+            long parked = parkingSessionRepository.countActiveSessions(lotId, type);
+            if (wanted.get(type) < parked) {
+                throw new BusinessException(BusinessException.CAPACITY_BELOW_PARKED,
+                        parked + " " + type + " cars are parked now, so this lot needs at least " + parked
+                                + " " + type + " spaces.");
+            }
+        }
+
+        lot.setName(name);
+        parkingLotRepository.save(lot);
+        Map<VehicleType, LotCapacity> existing = new HashMap<>();
+        for (LotCapacity capacity : lotCapacityRepository.findByLotId(lotId)) {
+            existing.put(capacity.getVehicleType(), capacity);
+        }
+        for (VehicleType type : VehicleType.values()) {
+            LotCapacity capacity = existing.get(type);
+            if (capacity == null) {
+                saveCapacity(lot, type, wanted.get(type));
+            } else {
+                capacity.setCapacity(wanted.get(type));
+                lotCapacityRepository.save(capacity);
+            }
+        }
+
+        auditService.log("UPDATE", "ParkingLot", lot.getId());
+        return toResponse(lot, request.getRegularCapacity(), request.getHandicappedCapacity(), request.getEvCapacity());
+    }
+
+    /** A name without spaces at the ends, so "Lot A " and "Lot A" are the same name. */
+    private static String cleanName(String name) {
+        return name.trim().replaceAll("\\s+", " ");
+    }
+
+    private static BusinessException duplicateName(String name) {
+        return new BusinessException(BusinessException.DUPLICATE_NAME, "A lot called \"" + name + "\" already exists.");
     }
 
     @Transactional(readOnly = true)
