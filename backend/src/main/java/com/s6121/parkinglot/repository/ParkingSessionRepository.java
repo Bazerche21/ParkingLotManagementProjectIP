@@ -46,15 +46,14 @@ public interface ParkingSessionRepository extends JpaRepository<ParkingSession, 
 """)
     Long countActiveSessionsForPlate(@Param("plate") String plate);
 
-    @Query("""
-    SELECT CAST(s.checkOutAt AS date), SUM(s.totalFee)
-    FROM ParkingSession s
-    WHERE s.checkOutAt BETWEEN :start AND :end
-    AND s.deletedAt IS NULL
-    GROUP BY CAST(s.checkOutAt AS date)
-    ORDER BY CAST(s.checkOutAt AS date)
-""")
-    List<Object[]> getDailyRevenue(@Param("start") OffsetDateTime start, @Param("end") OffsetDateTime end);
+    /**
+     * The sessions checked out from `start` (included) to `end` (not included), not deleted.
+     * The report groups them by Skopje day in Java: grouping with CAST(... AS date) in SQL
+     * used the database's time zone (UTC on Neon), which put a check-out at 00:30 in Skopje
+     * on the day before.
+     */
+    List<ParkingSession> findByCheckOutAtGreaterThanEqualAndCheckOutAtLessThanAndDeletedAtIsNull(
+            OffsetDateTime start, OffsetDateTime end);
 }
 
 

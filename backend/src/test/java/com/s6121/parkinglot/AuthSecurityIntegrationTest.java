@@ -87,8 +87,8 @@ class AuthSecurityIntegrationTest {
                 .andExpect(jsonPath("$.message").exists());
 
         mockMvc.perform(get("/reports/daily-revenue")
-                        .param("start", "2026-12-01T00:00:00Z")
-                        .param("end", "2026-12-02T00:00:00Z")
+                        .param("from", "2026-12-01")
+                        .param("to", "2026-12-02")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.message").exists());
@@ -157,8 +157,8 @@ class AuthSecurityIntegrationTest {
                 .andExpect(status().isOk());
 
         mockMvc.perform(get("/reports/daily-revenue")
-                        .param("start", "2026-12-01T00:00:00Z")
-                        .param("end", "2026-12-02T00:00:00Z")
+                        .param("from", "2026-12-01")
+                        .param("to", "2026-12-02")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk());
     }

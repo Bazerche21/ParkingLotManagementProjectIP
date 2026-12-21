@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.OffsetDateTime;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -26,10 +26,11 @@ public class ReportController {
     }
 
     @GetMapping("/daily-revenue")
-    @Operation(summary = "Get daily revenue report for a date range")
+    @Operation(summary = "Revenue per Skopje calendar day, from and to included (dates as YYYY-MM-DD)")
     public ResponseEntity<List<DailyRevenueResponse>> getDailyRevenue(
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime start,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime end){
-        return ResponseEntity.ok(reportService.getDailyRevenue(start, end));
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(required = false) Long lotId){
+        return ResponseEntity.ok(reportService.getDailyRevenue(from, to, lotId));
     }
 }
