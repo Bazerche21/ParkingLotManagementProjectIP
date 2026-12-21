@@ -18,6 +18,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<?> handleBusiness(BusinessException ex){
         Map<String, String> body = new HashMap<>();
+        body.put("code", ex.getCode());
         body.put("message", ex.getMessage());
         return ResponseEntity.status(409).body(body);
     }

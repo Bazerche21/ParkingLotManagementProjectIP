@@ -13,6 +13,7 @@ import com.s6121.parkinglot.model.enums.VehicleType;
 import com.s6121.parkinglot.repository.LotCapacityRepository;
 import com.s6121.parkinglot.repository.ParkingLotRepository;
 import com.s6121.parkinglot.repository.ParkingSessionRepository;
+import com.s6121.parkinglot.repository.ParkingSessionSpecifications;
 import com.s6121.parkinglot.exception.NotFoundException;
 
 import org.springframework.stereotype.Service;
@@ -80,6 +81,13 @@ public class ParkingLotService {
         ParkingLot lot = parkingLotRepository.findById(lotId)
                 .orElseThrow(() -> new NotFoundException("Parking lot not found with id: " + lotId));
 
+        // One car cannot be parked twice: refuse a plate that is still checked in, in this lot or any other.
+        String plate = ParkingSessionSpecifications.normalizePlate(request.getLicensePlate());
+        if (parkingSessionRepository.countActiveSessionsForPlate(plate) > 0) {
+            throw new BusinessException(BusinessException.ALREADY_PARKED,
+                    "Vehicle " + plate + " is already parked. Check it out first.");
+        }
+
         Integer capacity = lotCapacityRepository.findCapacity(lotId, request.getVehicleType());
         if(capacity == null){
             throw new BusinessException(("No capacity configured for vehicle type: " + request.getVehicleType()));
@@ -88,13 +96,13 @@ public class ParkingLotService {
         Long occupied = parkingSessionRepository.countActiveSessions(lotId, request.getVehicleType());
 
         if(occupied >= capacity){
-            throw new BusinessException(("Parking type full: " + request.getVehicleType() + "(capacity " + capacity + ", occupied: " + occupied + ")"));
+            throw new BusinessException(BusinessException.LOT_FULL, ("Parking type full: " + request.getVehicleType() + "(capacity " + capacity + ", occupied: " + occupied + ")"));
         }
 
         ParkingSession session = new ParkingSession();
         session.setLot(lot);
         session.setVehicleType(request.getVehicleType());
-        session.setLicencePlate(request.getLicensePlate());
+        session.setLicencePlate(plate);
         session.setCheckInAt(request.getCheckInAt());
         session.setStatus(SessionStatus.ACTIVE);
 

@@ -57,7 +57,7 @@ public final class ParkingSessionSpecifications {
     }
 
     /** The same clean-up the app does when it saves a plate: trimmed, single spaces, capitals. */
-    static String normalizePlate(String plate) {
+    public static String normalizePlate(String plate) {
         return plate == null ? "" : plate.trim().replaceAll("\\s+", " ").toUpperCase();
     }
 

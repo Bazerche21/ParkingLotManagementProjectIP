@@ -4,7 +4,7 @@ import { Component, DestroyRef, inject, input, output, signal } from '@angular/c
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
-import { ParkingSession } from '../sessions/session.models';
+import { normalizePlate, ParkingSession } from '../sessions/session.models';
 import { VehicleType } from './lot.models';
 import { LotsService } from './lots.service';
 
@@ -68,7 +68,7 @@ export class CheckInForm {
           this.form.controls.licensePlate.reset('');
           this.checkedIn.emit(session);
         },
-        error: (error: HttpErrorResponse) => this.errorMessage.set(this.messageFor(error, vehicleType)),
+        error: (error: HttpErrorResponse) => this.errorMessage.set(this.messageFor(error, vehicleType, normalizePlate(licensePlate))),
       });
   }
 
@@ -90,9 +90,13 @@ export class CheckInForm {
     return this.options().find((option) => option.type === type)?.label ?? type;
   }
 
-  private messageFor(error: HttpErrorResponse, vehicleType: VehicleType): string {
+  private messageFor(error: HttpErrorResponse, vehicleType: VehicleType, plate: string): string {
     switch (error.status) {
       case 409:
+        // Several rules answer 409; the backend's code says which one.
+        if (error.error?.code === 'ALREADY_PARKED') {
+          return `${plate} is already parked. Check it out first.`;
+        }
         return `No free ${this.labelFor(vehicleType).toLowerCase()} spaces left.`;
       case 400:
         return 'Check the licence plate and the vehicle type.';

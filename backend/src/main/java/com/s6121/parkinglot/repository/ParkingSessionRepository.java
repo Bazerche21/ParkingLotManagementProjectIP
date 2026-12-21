@@ -33,6 +33,19 @@ public interface ParkingSessionRepository extends JpaRepository<ParkingSession, 
 """)
     Long countActiveSessionsByType(@Param("lotId") Long lotId, @Param("vehicleType") VehicleType vehicleType);
 
+    /**
+     * How many cars with this plate are parked right now, in any lot. The plate must already be
+     * normalized; UPPER also catches plates saved in small letters before the app normalized them.
+     */
+    @Query("""
+        SELECT COUNT (s)
+        FROM ParkingSession s
+        WHERE UPPER(s.licencePlate) = :plate
+        AND s.checkOutAt IS NULL
+        AND s.deletedAt IS NULL
+""")
+    Long countActiveSessionsForPlate(@Param("plate") String plate);
+
     @Query("""
     SELECT CAST(s.checkOutAt AS date), SUM(s.totalFee)
     FROM ParkingSession s

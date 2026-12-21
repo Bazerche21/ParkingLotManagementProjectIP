@@ -91,13 +91,28 @@ describe('CheckInForm', () => {
   });
 
   it('says so when that type has no free spaces', () => {
-    checkIn.and.returnValue(throwError(() => new HttpErrorResponse({ status: 409 })));
+    checkIn.and.returnValue(
+      throwError(() => new HttpErrorResponse({ status: 409, error: { code: 'LOT_FULL', message: 'Parking type full' } })),
+    );
     const page = render();
 
     typePlate(page, 'SK 1234 AB');
     submit(page);
 
     expect(page.querySelector('[role="alert"]')?.textContent).toContain('No free regular spaces left');
+    expect(emitted).toEqual([]);
+  });
+
+  it('says so when the car is already parked', () => {
+    checkIn.and.returnValue(
+      throwError(() => new HttpErrorResponse({ status: 409, error: { code: 'ALREADY_PARKED', message: 'Already parked' } })),
+    );
+    const page = render();
+
+    typePlate(page, 'sk 1234 ab');
+    submit(page);
+
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('SK 1234 AB is already parked. Check it out first.');
     expect(emitted).toEqual([]);
   });
 
