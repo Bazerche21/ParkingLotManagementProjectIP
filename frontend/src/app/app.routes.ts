@@ -1,10 +1,11 @@
 import { Routes } from '@angular/router';
 import { AnalyticsPage } from './analytics/analytics.page';
-import { authGuard, guestGuard } from './auth/auth.guards';
+import { authGuard, guestGuard, roleGuard } from './auth/auth.guards';
 import { LoginPage } from './login/login.page';
 import { LotDetailPage } from './lots/lot-detail.page';
 import { LotListPage } from './lots/lot-list.page';
 import { LotMapPage } from './lots/lot-map.page';
+import { RatesPage } from './rates/rates.page';
 import { SessionDetailPage } from './sessions/session-detail.page';
 import { SessionsPage } from './sessions/sessions.page';
 
@@ -45,6 +46,12 @@ export const routes: Routes = [
     component: AnalyticsPage,
     canActivate: [authGuard],
     title: 'Analytics · Parking Dashboard',
+  },
+  {
+    path: 'rates',
+    component: RatesPage,
+    canActivate: [roleGuard('MANAGER')],
+    title: 'Rates · Parking Dashboard',
   },
   { path: '**', redirectTo: '' },
 ];

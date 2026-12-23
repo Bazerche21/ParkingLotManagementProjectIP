@@ -1,0 +1,81 @@
+<section aria-labelledby="rates-title">
+  <header class="page-head">
+    <h1 id="rates-title">Rates</h1>
+    <p class="subtitle">The hourly rate for each vehicle type. It holds for every lot and applies from the next check-out on.</p>
+  </header>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="state" role="status">Loading the rates…</p>
+    }
+    @case ('error') {
+      <div class="state" role="alert">
+        <p>The rates could not be loaded.</p>
+        <button type="button" class="secondary" (click)="load()">Try again</button>
+      </div>
+    }
+    @case ('loaded') {
+      <ul class="rates">
+        @for (row of rows(); track row.type) {
+          <li class="card">
+            <form class="rate" [formGroup]="row.form" (ngSubmit)="save(row)" [attr.aria-labelledby]="'rate-' + row.type">
+              <div class="what">
+                <h2 [id]="'rate-' + row.type">
+                  <span [class]="'type-pill ' + row.type.toLowerCase()">{{ row.label }}</span>
+                </h2>
+                <p class="current">
+                  @if (row.current === null) {
+                    Not set yet: the default of <strong>{{ defaultRate | number: '1.2-2' }}</strong> per hour is used.
+                  } @else {
+                    Now <strong>{{ row.current | number: '1.2-2' }}</strong> per hour.
+                  }
+                </p>
+              </div>
+              <div class="field">
+                <label [for]="'input-' + row.type">New rate per hour</label>
+                <input
+                  [id]="'input-' + row.type"
+                  type="number"
+                  inputmode="decimal"
+                  step="0.01"
+                  min="0.01"
+                  [max]="maxRate"
+                  formControlName="rate"
+                  [attr.aria-invalid]="errorFor(row) !== null"
+                  [attr.aria-describedby]="errorFor(row) ? 'error-' + row.type : null"
+                />
+              </div>
+              <button type="submit" class="primary" [disabled]="savingType() !== null">
+                {{ savingType() === row.type ? 'Saving…' : 'Save' }}
+              </button>
+            </form>
+            @if (errorFor(row); as error) {
+              <p class="form-error" [id]="'error-' + row.type">{{ error }}</p>
+            }
+            @if (message(); as message) {
+              @if (message.type === row.type) {
+                <p [class]="'message ' + message.kind" [attr.role]="message.kind === 'error' ? 'alert' : 'status'">
+                  {{ message.text }}
+                </p>
+              }
+            }
+          </li>
+        }
+      </ul>
+
+      <aside class="card rule" aria-labelledby="rule-title">
+        <h2 id="rule-title">How the fee is worked out</h2>
+        <p>Every started hour counts, and every stay is at least one hour. At the default rate of {{ defaultRate | number: '1.2-2' }}:</p>
+        <ul>
+          @for (example of examples; track example.minutes) {
+            <li>
+              {{ formatMinutes(example.minutes) }} → {{ example.hours }} {{ example.hours === 1 ? 'hour' : 'hours' }} →
+              <strong>{{ example.fee | number: '1.2-2' }}</strong>
+            </li>
+          }
+        </ul>
+        <p class="muted">The lot itself is free to park in; these rates are example values to show how the app charges.</p>
+      </aside>
+    }
+  }
+</section>
