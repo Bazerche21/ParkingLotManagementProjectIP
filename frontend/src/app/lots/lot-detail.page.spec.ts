@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { RatesService } from '../rates/rates.service';
 import { ParkedList } from '../sessions/parked-list';
 import { ParkingSession } from '../sessions/session.models';
 import { SessionsService } from '../sessions/sessions.service';
@@ -33,6 +34,7 @@ describe('LotDetailPage', () => {
         provideRouter([]),
         { provide: LotsService, useValue: { getLot, getOccupancy } },
         { provide: SessionsService, useValue: { getParkedSessions, checkOut: jasmine.createSpy('checkOut') } },
+        { provide: RatesService, useValue: { getRates: () => of([]) } },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id }) } } },
       ],
     });

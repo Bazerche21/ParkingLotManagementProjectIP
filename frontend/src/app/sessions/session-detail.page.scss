@@ -187,3 +187,10 @@ button.danger-outline {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+.fee-detail {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--color-muted);
+}

@@ -5,6 +5,7 @@ import { Observable, Subject, of, throwError } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { UserRole } from '../auth/auth.models';
 import { NoticeService } from '../notice/notice.service';
+import { RatesService } from '../rates/rates.service';
 import { ParkingSession } from './session.models';
 import { SessionDetailPage } from './session-detail.page';
 import { SessionsService } from './sessions.service';
@@ -43,6 +44,7 @@ describe('SessionDetailPage', () => {
         provideRouter([]),
         { provide: SessionsService, useValue: { getSession, checkOut, deleteSession } },
         { provide: AuthService, useValue: { hasRole: (...roles: UserRole[]) => roles.includes(role) } },
+        { provide: RatesService, useValue: { getRates: () => of([{ id: 1, vehicleType: 'EV', hourlyRate: 1.5 }]) } },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id }) } } },
       ],
     });
@@ -182,5 +184,18 @@ describe('SessionDetailPage', () => {
     fixture.detectChanges();
 
     expect(page.querySelector('h1')?.textContent).toContain('SK 1234 AB');
+  });
+
+  it('shows what a parked car would pay if it left now', () => {
+    jasmine.clock().install();
+    jasmine.clock().mockDate(new Date('2026-12-17T10:15:00Z')); // 2 h 15 min after the check-in
+    try {
+      const details = render('7').querySelector('.details')?.textContent?.replace(/\s+/g, ' ') ?? '';
+
+      expect(details).toContain('About 4.50 if it leaves now');
+      expect(details).toContain('3 hours × 1.50');
+    } finally {
+      jasmine.clock().uninstall();
+    }
   });
 });

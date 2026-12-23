@@ -60,7 +60,16 @@
           </div>
           <div>
             <dt>Fee</dt>
-            <dd>{{ session.totalFee === null ? 'Worked out at check-out' : (session.totalFee | number: '1.2-2') }}</dd>
+            <dd>
+              @if (session.totalFee !== null) {
+                {{ session.totalFee | number: '1.2-2' }}
+              } @else if (feeSoFar(); as fee) {
+                About {{ fee.fee | number: '1.2-2' }} if it leaves now
+                <span class="fee-detail">{{ fee.hours }} {{ fee.hours === 1 ? 'hour' : 'hours' }} × {{ fee.hourlyRate | number: '1.2-2' }}</span>
+              } @else {
+                Worked out at check-out
+              }
+            </dd>
           </div>
         </dl>
 

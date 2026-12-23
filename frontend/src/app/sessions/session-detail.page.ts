@@ -2,10 +2,13 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, of } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { VEHICLE_TYPES } from '../lots/lot.models';
 import { NoticeService } from '../notice/notice.service';
+import { Rate, previewFee } from '../rates/rate.models';
+import { RatesService } from '../rates/rates.service';
 import { ParkingSession, formatDuration } from './session.models';
 import { SessionsService } from './sessions.service';
 
@@ -30,6 +33,7 @@ export class SessionDetailPage implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly auth = inject(AuthService);
+  private readonly ratesService = inject(RatesService);
 
   protected readonly isManager = computed(() => this.auth.hasRole('MANAGER'));
 
@@ -52,10 +56,30 @@ export class SessionDetailPage implements OnInit {
     return formatDuration(new Date(session.checkInAt), end);
   });
 
+  /** The rates, for the fee so far of a parked car; null when they could not be loaded. */
+  private readonly rates = signal<Rate[] | null>(null);
+
+  /** What a parked car would pay if it left now; null once it has left or without rates. */
+  protected readonly feeSoFar = computed(() => {
+    const session = this.session();
+    const rates = this.rates();
+    if (!session || session.checkOutAt || !rates) {
+      return null;
+    }
+    return previewFee(session.vehicleType, new Date(session.checkInAt), new Date(), rates);
+  });
+
   private sessionId = 0;
 
   ngOnInit(): void {
     this.load();
+    this.ratesService
+      .getRates()
+      .pipe(
+        catchError(() => of(null)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((rates) => this.rates.set(rates));
   }
 
   protected load(): void {

@@ -2,15 +2,20 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize } from 'rxjs';
+import { catchError, finalize, of } from 'rxjs';
 import { VEHICLE_TYPES, VehicleType } from '../lots/lot.models';
+import { FeePreview, Rate, previewFee } from '../rates/rate.models';
+import { RatesService } from '../rates/rates.service';
 import { LatestResponseGate } from '../shared/latest-response-gate';
 import { ParkingSession, formatDuration } from './session.models';
 import { SessionsService } from './sessions.service';
 
 type LoadState = 'loading' | 'loaded' | 'error';
 
-/** The cars parked in a lot right now, each with a check-out button. */
+/**
+ * The cars parked in a lot right now. Checking one out takes two steps: the first shows what
+ * the car will pay, the second confirms it.
+ */
 @Component({
   selector: 'app-parked-list',
   imports: [DatePipe, DecimalPipe],
@@ -23,6 +28,7 @@ export class ParkedList implements OnInit {
   readonly checkedOut = output<ParkingSession>();
 
   private readonly sessionsService = inject(SessionsService);
+  private readonly ratesService = inject(RatesService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly gate = new LatestResponseGate();
 
@@ -32,9 +38,44 @@ export class ParkedList implements OnInit {
   protected readonly checkingOutId = signal<number | null>(null);
   protected readonly lastCheckOut = signal<ParkingSession | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
+  /** The car whose fee preview is open, waiting for "Confirm check-out". */
+  protected readonly confirmingId = signal<number | null>(null);
+  /** The moment the preview is for: when "Check out" was pressed. */
+  protected readonly previewAt = signal(new Date());
+  /** The rates for the preview; null when they could not be loaded. */
+  protected readonly rates = signal<Rate[] | null>(null);
 
   ngOnInit(): void {
     this.reload();
+    // Without rates there is simply no preview; checking out still works.
+    this.ratesService
+      .getRates()
+      .pipe(
+        catchError(() => of(null)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((rates) => this.rates.set(rates));
+  }
+
+  /** First step: show what this car would pay if it left now. */
+  protected askToCheckOut(session: ParkingSession): void {
+    if (this.checkingOutId() !== null) {
+      return;
+    }
+    this.previewAt.set(new Date());
+    this.errorMessage.set(null);
+    this.lastCheckOut.set(null);
+    this.confirmingId.set(session.id);
+  }
+
+  protected cancelCheckOut(): void {
+    this.confirmingId.set(null);
+  }
+
+  /** The fee this car would pay at the preview's moment, or null without rates. */
+  protected previewFor(session: ParkingSession): FeePreview | null {
+    const rates = this.rates();
+    return rates ? previewFee(session.vehicleType, new Date(session.checkInAt), this.previewAt(), rates) : null;
   }
 
   /** Loads the list again. The lot page calls this on every poll and after a check-in. */
@@ -64,6 +105,7 @@ export class ParkedList implements OnInit {
     if (this.checkingOutId() !== null) {
       return;
     }
+    this.confirmingId.set(null);
     this.checkingOutId.set(session.id);
     this.errorMessage.set(null);
     this.lastCheckOut.set(null);

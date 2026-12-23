@@ -36,14 +36,34 @@
                 since {{ session.checkInAt | date: 'HH:mm' }} · {{ parkedFor(session) }}
               </span>
             </div>
-            <button
-              type="button"
-              [disabled]="checkingOutId() !== null"
-              [attr.aria-label]="'Check out ' + session.licensePlate"
-              (click)="checkOut(session)"
-            >
-              {{ checkingOutId() === session.id ? 'Checking out…' : 'Check out' }}
-            </button>
+            @if (confirmingId() !== session.id) {
+              <button
+                type="button"
+                [disabled]="checkingOutId() !== null"
+                [attr.aria-label]="'Check out ' + session.licensePlate"
+                (click)="askToCheckOut(session)"
+              >
+                {{ checkingOutId() === session.id ? 'Checking out…' : 'Check out' }}
+              </button>
+            } @else {
+              <div class="confirm" role="group" [attr.aria-label]="'Check out ' + session.licensePlate">
+                @if (previewFor(session); as preview) {
+                  <p class="preview" role="status">
+                    Parked {{ parkedFor(session) }} → {{ preview.hours }} {{ preview.hours === 1 ? 'hour' : 'hours' }} ×
+                    {{ preview.hourlyRate | number: '1.2-2' }} = <strong>{{ preview.fee | number: '1.2-2' }}</strong>
+                    @if (preview.usesDefaultRate) {
+                      <span class="hint">(default rate)</span>
+                    }
+                  </p>
+                } @else {
+                  <p class="preview" role="status">The fee is worked out at check-out.</p>
+                }
+                <div class="confirm-buttons">
+                  <button type="button" class="primary" (click)="checkOut(session)">Confirm check-out</button>
+                  <button type="button" (click)="cancelCheckOut()">Cancel</button>
+                </div>
+              </div>
+            }
           </li>
         }
       </ul>

@@ -1,6 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Observable, Subject, of, throwError } from 'rxjs';
+import { Rate } from '../rates/rate.models';
+import { RatesService } from '../rates/rates.service';
 import { ParkingSession } from './session.models';
 import { ParkedList } from './parked-list';
 import { SessionsService } from './sessions.service';
@@ -24,11 +26,15 @@ describe('ParkedList', () => {
   let getParkedSessions: jasmine.Spy<(lotId: number) => Observable<ParkingSession[]>>;
   let checkOut: jasmine.Spy<(id: number) => Observable<ParkingSession>>;
   let emitted: ParkingSession[];
+  let getRates: jasmine.Spy;
 
   function render(): HTMLElement {
     TestBed.configureTestingModule({
       imports: [ParkedList],
-      providers: [{ provide: SessionsService, useValue: { getParkedSessions, checkOut } }],
+      providers: [
+        { provide: SessionsService, useValue: { getParkedSessions, checkOut } },
+        { provide: RatesService, useValue: { getRates } },
+      ],
     });
     fixture = TestBed.createComponent(ParkedList);
     fixture.componentRef.setInput('lotId', 1);
@@ -42,9 +48,22 @@ describe('ParkedList', () => {
     return Array.from(page.querySelectorAll<HTMLButtonElement>('.parked button'));
   }
 
+  function button(page: HTMLElement, text: string, index = 0): HTMLButtonElement {
+    return buttons(page).filter((b) => b.textContent?.includes(text))[index];
+  }
+
+  /** Both steps: open the fee preview of car `index`, then confirm. */
+  function checkOutCar(page: HTMLElement, index: number): void {
+    button(page, 'Check out', index).click();
+    fixture.detectChanges();
+    button(page, 'Confirm check-out').click();
+    fixture.detectChanges();
+  }
+
   beforeEach(() => {
     getParkedSessions = jasmine.createSpy('getParkedSessions');
     checkOut = jasmine.createSpy('checkOut');
+    getRates = jasmine.createSpy('getRates').and.returnValue(of<Rate[]>([{ id: 1, vehicleType: 'REGULAR', hourlyRate: 2.5 }]));
   });
 
   it('lists the parked cars of the lot', () => {
@@ -75,8 +94,7 @@ describe('ParkedList', () => {
     checkOut.and.returnValue(of(closed));
     const page = render();
 
-    buttons(page)[0].click();
-    fixture.detectChanges();
+    checkOutCar(page, 0);
 
     expect(checkOut).toHaveBeenCalledWith(1);
     expect(emitted).toEqual([closed]);
@@ -92,12 +110,11 @@ describe('ParkedList', () => {
     checkOut.and.returnValue(new Subject<ParkingSession>());
     const page = render();
 
-    buttons(page)[0].click();
-    fixture.detectChanges();
+    checkOutCar(page, 0);
     buttons(page)[1].click();
 
     expect(checkOut).toHaveBeenCalledTimes(1);
-    expect(buttons(page).every((button) => button.disabled)).toBeTrue();
+    expect(buttons(page).every((b) => b.disabled)).toBeTrue();
     expect(buttons(page)[0].textContent).toContain('Checking out');
   });
 
@@ -106,8 +123,7 @@ describe('ParkedList', () => {
     checkOut.and.returnValue(throwError(() => new HttpErrorResponse({ status: 409 })));
     const page = render();
 
-    buttons(page)[0].click();
-    fixture.detectChanges();
+    checkOutCar(page, 0);
 
     expect(page.querySelector('[role="alert"]')?.textContent).toContain('SK 1111 AA was already checked out');
     expect(getParkedSessions).toHaveBeenCalledTimes(2);
@@ -126,5 +142,66 @@ describe('ParkedList', () => {
     fixture.detectChanges();
 
     expect(page.textContent).toContain('SK 1111 AA');
+  });
+
+  describe('fee preview', () => {
+    beforeEach(() => {
+      jasmine.clock().install();
+      jasmine.clock().mockDate(new Date('2026-12-13T18:15:00Z')); // 2 h 15 min after the check-in
+    });
+
+    afterEach(() => jasmine.clock().uninstall());
+
+    it('shows what the car will pay before anything is checked out', () => {
+      getParkedSessions.and.returnValue(of([parked(1, 'SK 1111 AA')]));
+      const page = render();
+
+      button(page, 'Check out').click();
+      fixture.detectChanges();
+
+      const preview = page.querySelector('.preview')?.textContent?.replace(/\s+/g, ' ') ?? '';
+      expect(preview).toContain('Parked 2 h 15 min → 3 hours × 2.50 = 7.50');
+      expect(checkOut).not.toHaveBeenCalled();
+    });
+
+    it('says when the default rate is used', () => {
+      getRates.and.returnValue(of([]));
+      getParkedSessions.and.returnValue(of([parked(1, 'SK 1111 AA')]));
+      const page = render();
+
+      button(page, 'Check out').click();
+      fixture.detectChanges();
+
+      expect(page.querySelector('.preview')?.textContent).toContain('6.00');
+      expect(page.querySelector('.preview')?.textContent).toContain('default rate');
+    });
+
+    it('checks nothing out when cancelled', () => {
+      getParkedSessions.and.returnValue(of([parked(1, 'SK 1111 AA')]));
+      const page = render();
+
+      button(page, 'Check out').click();
+      fixture.detectChanges();
+      button(page, 'Cancel').click();
+      fixture.detectChanges();
+
+      expect(checkOut).not.toHaveBeenCalled();
+      expect(page.querySelector('.confirm')).toBeNull();
+      expect(button(page, 'Check out')).toBeDefined();
+    });
+
+    it('still lets the car be checked out when the rates could not be loaded', () => {
+      getRates.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+      getParkedSessions.and.returnValue(of([parked(1, 'SK 1111 AA')]));
+      checkOut.and.returnValue(new Subject<ParkingSession>());
+      const page = render();
+
+      button(page, 'Check out').click();
+      fixture.detectChanges();
+      expect(page.querySelector('.preview')?.textContent).toContain('worked out at check-out');
+
+      button(page, 'Confirm check-out').click();
+      expect(checkOut).toHaveBeenCalledWith(1);
+    });
   });
 });
