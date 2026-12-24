@@ -53,5 +53,12 @@ export const routes: Routes = [
     canActivate: [roleGuard('MANAGER')],
     title: 'Rates · Parking Dashboard',
   },
+  {
+    path: 'reports',
+    // Loaded only when a manager opens it, so Chart.js is not in everyone's first download.
+    loadComponent: () => import('./reports/reports.page').then((m) => m.ReportsPage),
+    canActivate: [roleGuard('MANAGER')],
+    title: 'Revenue · Parking Dashboard',
+  },
   { path: '**', redirectTo: '' },
 ];

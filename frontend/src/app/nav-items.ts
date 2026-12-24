@@ -12,6 +12,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Sessions', path: '/sessions', roles: ['ATTENDANT', 'MANAGER'] },
   { label: 'Analytics', path: '/analytics', roles: ['ATTENDANT', 'MANAGER'] },
   { label: 'Rates', path: '/rates', roles: ['MANAGER'] },
+  { label: 'Revenue', path: '/reports', roles: ['MANAGER'] },
 ];
 
 export function navItemsFor(role: UserRole | null, items: NavItem[] = NAV_ITEMS): NavItem[] {

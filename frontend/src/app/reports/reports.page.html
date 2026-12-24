@@ -1,0 +1,105 @@
+<section aria-labelledby="reports-title">
+  <header class="page-head">
+    <div>
+      <h1 id="reports-title">Revenue</h1>
+      <p class="subtitle">Money taken per day, counted on the day each car left, in Skopje time.</p>
+    </div>
+    <div class="controls">
+      @if (lots().length > 1) {
+        <label>
+          Lot
+          <select (change)="chooseLot($any($event.target).value)">
+            <option value="" [selected]="lotId() === null">All lots</option>
+            @for (lot of lots(); track lot.id) {
+              <option [value]="lot.id" [selected]="lot.id === lotId()">{{ lot.name }}</option>
+            }
+          </select>
+        </label>
+      }
+      <label>
+        Period
+        <select (change)="choosePeriod($any($event.target).value)">
+          @for (days of periods; track days) {
+            <option [value]="days" [selected]="days === period()">Last {{ days }} days</option>
+          }
+        </select>
+      </label>
+    </div>
+  </header>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="state" role="status">Loading the revenue…</p>
+    }
+    @case ('error') {
+      <div class="state" role="alert">
+        <p>The revenue could not be loaded.</p>
+        <button type="button" class="secondary" (click)="retry()">Try again</button>
+      </div>
+    }
+    @case ('loaded') {
+      <dl class="cards">
+        <div class="card total">
+          <dt>Total</dt>
+          <dd class="value">{{ summary().total | number: '1.2-2' }}</dd>
+          @if (range(); as range) {
+            <dd class="hint">{{ range.from }} – {{ range.to }}</dd>
+          }
+        </div>
+        <div class="card">
+          <dt>Paid stays</dt>
+          <dd class="value">{{ summary().sessions }}</dd>
+          <dd class="hint">Cars checked out</dd>
+        </div>
+        <div class="card">
+          <dt>Average per day</dt>
+          <dd class="value">{{ summary().averagePerDay | number: '1.2-2' }}</dd>
+          <dd class="hint">Quiet days included</dd>
+        </div>
+        <div class="card">
+          <dt>Best day</dt>
+          @if (summary().bestDay; as best) {
+            <dd class="value">{{ best.revenue | number: '1.2-2' }}</dd>
+            <dd class="hint">{{ dayLabel(best.date) }} · {{ best.sessions }} {{ best.sessions === 1 ? 'car' : 'cars' }}</dd>
+          } @else {
+            <dd class="value">–</dd>
+            <dd class="hint">Nothing earned yet</dd>
+          }
+        </div>
+      </dl>
+
+      <article class="panel" aria-labelledby="chart-title">
+        <h2 id="chart-title">Revenue per day</h2>
+        @if (summary().total === 0) {
+          <p class="empty">No car has paid in this period yet.</p>
+        } @else {
+          <div class="chart">
+            <canvas baseChart type="bar" [data]="chartData()" [options]="chartOptions" [legend]="false" role="img" [attr.aria-label]="chartLabel()"></canvas>
+          </div>
+        }
+
+        <details>
+          <summary>Show every day as a table</summary>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Day</th>
+                <th scope="col" class="number">Paid stays</th>
+                <th scope="col" class="number">Revenue</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (day of days(); track day.date) {
+                <tr>
+                  <td>{{ dayLabel(day.date) }}</td>
+                  <td class="number">{{ day.sessions }}</td>
+                  <td class="number">{{ day.revenue | number: '1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </details>
+      </article>
+    }
+  }
+</section>
