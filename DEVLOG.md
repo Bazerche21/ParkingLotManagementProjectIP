@@ -125,3 +125,108 @@
   already checked out (409) is explained and the list reloads.
 - To test before committing, I run the app locally against the hosted API with
   `npx ng serve --configuration production`.
+
+## 2026-12-15 — Lot map and a new start page
+
+- I wanted a map of the lot like parking apps have. The backend only knows how many cars
+  of each type are parked, not where, so the map shows the count, not real places, and
+  says so under the map. I described my lot to the AI: straight spaces on both edges, two
+  rows lying along the lanes in the middle, two handicapped spaces at each end of the top
+  row (one pair at each entrance) and the two EV spaces together. 28 / 20 + 20 / 28 adds
+  up to the real 96; the split per row is chosen to look right, I did not count each row.
+  Taken spaces fill from both entrances inward, like people really park.
+- The first "distance from the entrance" formula gave slightly different numbers at the
+  two ends because of decimal rounding, so the order could flip. Changed the formula so
+  both ends give exactly the same number.
+- Tests for the full-page map failed: in Angular 20 `fakeAsync` runs leftover timers when
+  a test ends, and `discardPeriodicTasks()` did not stop the RxJS polling timer, so the
+  page polled again and the fake service had no answers left. Fixed by ending each test
+  with `fixture.destroy()`, like the lot page tests already did.
+- I also copied the test command with a dot at the end (`ChromeHeadless.`) and Karma said
+  the browser "is not registered".
+- Full-page map (`/lots/:id/map`) with bigger spaces; on a phone it turns sideways. Its
+  polling is a copy of the lot page's; one shared `OccupancyService` would be cleaner.
+- Renamed the lot to Parking Novo Lisice 1 (SQL `UPDATE` in Neon, plus README, CLAUDE.md
+  and the code) and deleted two test lots with SQL. One name did not match exactly, so the
+  first `DELETE` removed nothing; `LIKE 'Parking Aerodrom%'` worked.
+- With only one lot the start page looked empty, so it became an overview: the lot with a
+  map preview, check-ins today and the latest check-ins and check-outs. `LotCard` was
+  replaced by `LotOverview`.
+
+## 2026-12-16 — Netlify credits, plate search and the sessions page
+
+- Netlify showed 75% of the free plan used. The free plan has 300 credits a month and
+  every production deploy costs 15, so about 20 deploys; I had pushed about 15 times. I
+  turned builds off and kept pushing to GitHub, to deploy in batches. The downside showed
+  later: the live site fell behind the repo.
+- Added a plate filter to `GET /sessions`: part of the plate, any capitals, and `%` and
+  `_` are escaped so they are not wildcards.
+- Sessions page: the URL is the only source of the filters, so a refresh or a shared link
+  shows the same list. `switchMap` cancels an older search, typing waits 300 ms and
+  replaces the history entry so Back does not go letter by letter.
+- A date like 2026-02-30 passed my first check, because JavaScript quietly turns it into
+  2 March. Made the check compare the date back.
+- An apostrophe in a test name ("API's") ended the string and broke the test file. It
+  happened again on Dec 20 ("lot's").
+
+## 2026-12-17 – 2026-12-20 — Session details and analytics
+
+- Session detail page: check-out from there, and delete for managers only, with a
+  confirmation inside the page instead of `confirm()`. Delete only hides the session in the
+  backend. Hiding the button from attendants is for clarity; the backend checks the role.
+- Mistake: I called `inject()` inside a `computed`, which only works while the component
+  is being created. Moved it to a field.
+- Analytics, the hard part, as plain functions with tests:
+  - Times in Europe/Skopje with the browser's `Intl`, no library.
+  - Heatmap: a car counts in every hour it overlaps. Skopje is a whole number of hours
+    from UTC, so walking UTC hours gives Skopje hours, daylight saving included.
+  - Tests for stays over midnight, cars still parked, stays under an hour, Skopje instead
+    of UTC, and both daylight-saving nights of 2026 (02:00 is skipped in March, and in
+    October a car parked through the repeated 02:00 counts once).
+  - Average stay only uses cars that have left.
+  - Expected full: typical arrivals minus departures per weekday and hour, from finished
+    days only, quiet days counted too, run forward from the cars parked now until
+    midnight. "Not expected to fill today" is a normal answer.
+- One analytics page test failed, but the test was wrong, not the code: the cars in its
+  data never left, so a week later they were still counted.
+- My counting sheet has counts, not check-ins and check-outs, so it cannot become sessions
+  without inventing data. The app shows it separately as "What I counted at the lot":
+  mornings about 51% full, evenings about 91%, nearly full in 4 of 13 evening counts. The
+  counts were copied by a script that checked every row's total against the sheet.
+- Commits made through the AI tool left git lock files twice, when it had not asked for
+  permission to delete files first. They were removed and the repo was fine.
+
+## 2026-12-21 — Change request
+
+- The professor's change request: the live site is older than the repo, the same plate
+  can be checked in twice, and the DEVLOG is not up to date.
+- Double check-in: the backend now refuses a plate that is still parked, in any lot,
+  compared the way the app writes plates, and saves the plate cleaned up. A 409 now has a
+  code (`ALREADY_PARKED`, `LOT_FULL`) so the form can show the right message. Limit: two
+  check-ins at the exact same moment could both pass; a unique index in the database
+  would be the real guarantee.
+- Revenue per day was grouped with `CAST(... AS date)` in SQL, which uses the database's
+  time zone (UTC on Neon). A car leaving at 00:30 in Skopje counted for the day before.
+  Now the days are Skopje days, worked out in Java, and days without revenue are listed.
+- Duplicate lot names are refused, and managers can edit a lot (`PUT /lots/{id}`), but not
+  below the cars parked now. There was no security rule for `PUT`, so attendants could have
+  edited lots; added the rule and a test.
+- Deploy: I turned builds back on, but I had already pushed, so Netlify built nothing.
+  Turning builds on does not build old pushes. Lesson: turn them on first, then push.
+
+## 2026-12-23 – 2026-12-24 — Rates, fee preview and revenue chart
+
+- Rates page for managers, the first real use of `roleGuard`. The fee rule (every started
+  hour, at least one) is a tested function that matches the backend.
+- Bug found by the tests: `ngSubmit` only works on a form with a `FormGroup`; without it,
+  Save would have reloaded the page.
+- Check-out now shows the fee first ("2 h 15 min → 3 hours × 2.50 = 7.50"), then confirm.
+- Revenue page with a chart (ng2-charts). The newest ng2-charts needs Angular 22, so I
+  used version 9 for Angular 20; npm first picked the wrong `@angular/cdk`. Chart.js made
+  the first download 657 kB, over the 500 kB budget, so the page loads only when a manager
+  opens it: 470 kB for everyone else.
+- `npm install` shows 20 vulnerabilities, mostly in dev tools. I did not run
+  `npm audit fix --force` this close to the deadline, because it can upgrade major
+  versions and break the build.
+- Ran `npm install` in the project folder instead of `frontend` at first.
+- Showing amounts in denars (MKD) and free parking for handicapped spaces are postponed.
