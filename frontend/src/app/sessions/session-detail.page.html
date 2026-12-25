@@ -80,14 +80,26 @@
             </button>
           }
           @if (isManager() && !confirmingDelete()) {
-            <button type="button" class="danger-outline" [disabled]="busy() !== null" (click)="askToDelete()">
+            <button
+              type="button"
+              id="delete-session"
+              class="danger-outline"
+              [disabled]="busy() !== null"
+              (click)="askToDelete()"
+            >
               Delete session
             </button>
           }
         </div>
 
         @if (isManager() && confirmingDelete()) {
-          <div class="confirm" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+          <div
+            class="confirm"
+            role="alertdialog"
+            aria-labelledby="confirm-title"
+            aria-describedby="confirm-text"
+            (keydown.escape)="cancelDelete()"
+          >
             <p id="confirm-title"><strong>Delete the session of {{ session.licensePlate }}?</strong></p>
             <p id="confirm-text">
               It will disappear from the lists, the counts and the reports. It stays in the database and the
@@ -97,7 +109,15 @@
               <button type="button" class="danger" [disabled]="busy() !== null" (click)="confirmDelete()">
                 {{ busy() === 'delete' ? 'Deleting…' : 'Yes, delete' }}
               </button>
-              <button type="button" class="secondary" [disabled]="busy() !== null" (click)="cancelDelete()">Cancel</button>
+              <button
+                type="button"
+                id="cancel-delete"
+                class="secondary"
+                [disabled]="busy() !== null"
+                (click)="cancelDelete()"
+              >
+                Cancel
+              </button>
             </div>
           </div>
         }

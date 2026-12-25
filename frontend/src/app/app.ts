@@ -26,6 +26,15 @@ export class App {
   /** Only the links the signed-in user's role may use. */
   protected readonly navItems = computed(() => navItemsFor(this.auth.role()));
 
+  /**
+   * "#main" alone would make the router go to the start page, because the app's addresses
+   * all start at "/". So the link moves focus to the main area itself and stays on the page.
+   */
+  protected skipToMain(event: Event): void {
+    event.preventDefault();
+    document.getElementById('main')?.focus();
+  }
+
   protected signOut(): void {
     this.auth.logout();
     this.notice.dismiss();

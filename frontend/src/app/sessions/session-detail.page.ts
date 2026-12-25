@@ -1,6 +1,6 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, Injector, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, of } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -9,9 +9,10 @@ import { VEHICLE_TYPES } from '../lots/lot.models';
 import { NoticeService } from '../notice/notice.service';
 import { Rate, previewFee } from '../rates/rate.models';
 import { RatesService } from '../rates/rates.service';
+import { focusAfterRender } from '../shared/focus';
+import { LoadingMessage } from '../shared/loading-message';
 import { ParkingSession, formatDuration } from './session.models';
 import { SessionsService } from './sessions.service';
-import { LoadingMessage } from '../shared/loading-message';
 
 type LoadState = 'loading' | 'loaded' | 'not-found' | 'error';
 
@@ -42,6 +43,7 @@ export class SessionDetailPage implements OnInit {
   protected readonly session = signal<ParkingSession | null>(null);
   protected readonly busy = signal<'check-out' | 'delete' | null>(null);
   protected readonly confirmingDelete = signal(false);
+  private readonly injector = inject(Injector);
   protected readonly message = signal<{ kind: 'success' | 'error'; text: string } | null>(null);
 
   protected readonly typeLabel = computed(() => {
@@ -141,10 +143,17 @@ export class SessionDetailPage implements OnInit {
   protected askToDelete(): void {
     this.message.set(null);
     this.confirmingDelete.set(true);
+    // Deleting can't be undone, so focus starts on the safe choice.
+    focusAfterRender(this.injector, 'cancel-delete');
   }
 
+  /** Cancel or Escape: back to the "Delete session" button. */
   protected cancelDelete(): void {
+    if (this.busy() !== null) {
+      return;
+    }
     this.confirmingDelete.set(false);
+    focusAfterRender(this.injector, 'delete-session');
   }
 
   protected confirmDelete(): void {
@@ -164,6 +173,7 @@ export class SessionDetailPage implements OnInit {
         error: (error: HttpErrorResponse) => {
           this.busy.set(null);
           this.confirmingDelete.set(false);
+          focusAfterRender(this.injector, 'delete-session');
           if (error.status === 404) {
             this.state.set('not-found');
           } else if (error.status !== 403) {

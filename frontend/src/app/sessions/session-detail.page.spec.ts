@@ -198,4 +198,28 @@ describe('SessionDetailPage', () => {
       jasmine.clock().uninstall();
     }
   });
+
+  describe('keyboard', () => {
+    it('starts the delete confirmation on the safe choice, Cancel', () => {
+      const page = render('7', 'MANAGER');
+
+      button(page, 'Delete session')!.click();
+      fixture.detectChanges();
+
+      expect(document.activeElement).toBe(button(page, 'Cancel')!);
+    });
+
+    it('closes the confirmation with Escape and goes back to "Delete session"', () => {
+      const page = render('7', 'MANAGER');
+      button(page, 'Delete session')!.click();
+      fixture.detectChanges();
+
+      page.querySelector('[role="alertdialog"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      fixture.detectChanges();
+
+      expect(page.querySelector('[role="alertdialog"]')).toBeNull();
+      expect(document.activeElement).toBe(button(page, 'Delete session')!);
+      expect(deleteSession).not.toHaveBeenCalled();
+    });
+  });
 });

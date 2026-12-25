@@ -32,7 +32,9 @@
                 </p>
               </div>
               <div class="field">
-                <label [for]="'input-' + row.type">New rate per hour</label>
+                <label [for]="'input-' + row.type">
+                  New rate per hour<span class="visually-hidden"> for {{ row.label }}</span>
+                </label>
                 <input
                   [id]="'input-' + row.type"
                   type="number"

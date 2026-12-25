@@ -204,4 +204,56 @@ describe('ParkedList', () => {
       expect(checkOut).toHaveBeenCalledWith(1);
     });
   });
+
+  describe('keyboard', () => {
+    it('moves focus to "Confirm check-out", which reads out the fee', () => {
+      getParkedSessions.and.returnValue(of([parked(1, 'SK 1111 AA')]));
+      const page = render();
+
+      button(page, 'Check out').click();
+      fixture.detectChanges();
+
+      const confirm = button(page, 'Confirm check-out');
+      expect(document.activeElement).toBe(confirm);
+      const preview = document.getElementById(confirm.getAttribute('aria-describedby')!);
+      expect(preview?.classList).toContain('preview');
+    });
+
+    it('closes the confirm step with Escape and goes back to "Check out"', () => {
+      getParkedSessions.and.returnValue(of([parked(1, 'SK 1111 AA')]));
+      const page = render();
+      button(page, 'Check out').click();
+      fixture.detectChanges();
+
+      page.querySelector('.confirm')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      fixture.detectChanges();
+
+      expect(page.querySelector('.confirm')).toBeNull();
+      expect(document.activeElement).toBe(button(page, 'Check out'));
+      expect(checkOut).not.toHaveBeenCalled();
+    });
+
+    it('goes back to "Check out" after Cancel too', () => {
+      getParkedSessions.and.returnValue(of([parked(1, 'SK 1111 AA'), parked(2, 'SK 2222 BB')]));
+      const page = render();
+      button(page, 'Check out', 1).click();
+      fixture.detectChanges();
+
+      button(page, 'Cancel').click();
+      fixture.detectChanges();
+
+      expect(document.activeElement?.getAttribute('aria-label')).toBe('Check out SK 2222 BB');
+    });
+
+    it('puts focus on the "Parked now" heading once the car is checked out', () => {
+      getParkedSessions.and.returnValues(of([parked(1, 'SK 1111 AA')]), of([]));
+      checkOut.and.returnValue(of({ ...parked(1, 'SK 1111 AA'), status: 'CLOSED' as const, checkOutAt: '2026-12-13T18:00:00Z', totalFee: 5 }));
+      const page = render();
+
+      checkOutCar(page, 0);
+      fixture.detectChanges();
+
+      expect(document.activeElement?.id).toBe('parked-title');
+    });
+  });
 });

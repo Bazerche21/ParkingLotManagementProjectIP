@@ -103,4 +103,15 @@ describe('App', () => {
     expect(page.querySelector('a.skip-link')?.getAttribute('href')).toBe('#main');
     expect(page.querySelector('main#main')).toBeTruthy();
   });
+
+  it('skips to the main area without leaving the page', () => {
+    signInAs('MANAGER');
+    const page = render();
+    const click = new MouseEvent('click', { cancelable: true, bubbles: true });
+
+    page.querySelector('.skip-link')!.dispatchEvent(click);
+
+    expect(click.defaultPrevented).toBeTrue();
+    expect(document.activeElement).toBe(page.querySelector('#main'));
+  });
 });

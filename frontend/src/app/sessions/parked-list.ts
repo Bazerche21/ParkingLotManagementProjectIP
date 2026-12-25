@@ -1,11 +1,12 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, OnInit, inject, input, output, signal } from '@angular/core';
+import { Component, DestroyRef, Injector, OnInit, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, finalize, of } from 'rxjs';
 import { VEHICLE_TYPES, VehicleType } from '../lots/lot.models';
 import { FeePreview, Rate, previewFee } from '../rates/rate.models';
 import { RatesService } from '../rates/rates.service';
+import { focusAfterRender } from '../shared/focus';
 import { LatestResponseGate } from '../shared/latest-response-gate';
 import { ParkingSession, formatDuration } from './session.models';
 import { SessionsService } from './sessions.service';
@@ -40,6 +41,7 @@ export class ParkedList implements OnInit {
   protected readonly errorMessage = signal<string | null>(null);
   /** The car whose fee preview is open, waiting for "Confirm check-out". */
   protected readonly confirmingId = signal<number | null>(null);
+  private readonly injector = inject(Injector);
   /** The moment the preview is for: when "Check out" was pressed. */
   protected readonly previewAt = signal(new Date());
   /** The rates for the preview; null when they could not be loaded. */
@@ -66,10 +68,16 @@ export class ParkedList implements OnInit {
     this.errorMessage.set(null);
     this.lastCheckOut.set(null);
     this.confirmingId.set(session.id);
+    focusAfterRender(this.injector, `confirm-checkout-${session.id}`);
   }
 
+  /** Cancel or Escape: back to the car's "Check out" button. */
   protected cancelCheckOut(): void {
+    const id = this.confirmingId();
     this.confirmingId.set(null);
+    if (id !== null) {
+      focusAfterRender(this.injector, `checkout-${id}`);
+    }
   }
 
   /** The fee this car would pay at the preview's moment, or null without rates. */
@@ -120,6 +128,8 @@ export class ParkedList implements OnInit {
         next: (closed) => {
           this.lastCheckOut.set(closed);
           this.sessions.update((list) => list.filter((s) => s.id !== closed.id));
+          // The car's row is gone; the heading is where the "checked out" message appears.
+          focusAfterRender(this.injector, 'parked-title');
           this.checkedOut.emit(closed);
           this.reload();
         },

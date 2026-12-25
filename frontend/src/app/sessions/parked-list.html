@@ -1,4 +1,4 @@
-<h2 id="parked-title">Parked now</h2>
+<h2 id="parked-title" tabindex="-1">Parked now</h2>
 
 @if (lastCheckOut(); as closed) {
   <p class="success" role="status">
@@ -39,6 +39,7 @@
             @if (confirmingId() !== session.id) {
               <button
                 type="button"
+                [id]="'checkout-' + session.id"
                 [disabled]="checkingOutId() !== null"
                 [attr.aria-label]="'Check out ' + session.licensePlate"
                 (click)="askToCheckOut(session)"
@@ -46,9 +47,14 @@
                 {{ checkingOutId() === session.id ? 'Checking out…' : 'Check out' }}
               </button>
             } @else {
-              <div class="confirm" role="group" [attr.aria-label]="'Check out ' + session.licensePlate">
+              <div
+                class="confirm"
+                role="group"
+                [attr.aria-label]="'Check out ' + session.licensePlate"
+                (keydown.escape)="cancelCheckOut()"
+              >
                 @if (previewFor(session); as preview) {
-                  <p class="preview" role="status">
+                  <p class="preview" [id]="'preview-' + session.id">
                     Parked {{ parkedFor(session) }} → {{ preview.hours }} {{ preview.hours === 1 ? 'hour' : 'hours' }} ×
                     {{ preview.hourlyRate | number: '1.2-2' }} = <strong>{{ preview.fee | number: '1.2-2' }}</strong>
                     @if (preview.usesDefaultRate) {
@@ -56,10 +62,18 @@
                     }
                   </p>
                 } @else {
-                  <p class="preview" role="status">The fee is worked out at check-out.</p>
+                  <p class="preview" [id]="'preview-' + session.id">The fee is worked out at check-out.</p>
                 }
                 <div class="confirm-buttons">
-                  <button type="button" class="primary" (click)="checkOut(session)">Confirm check-out</button>
+                  <button
+                    type="button"
+                    class="primary"
+                    [id]="'confirm-checkout-' + session.id"
+                    [attr.aria-describedby]="'preview-' + session.id"
+                    (click)="checkOut(session)"
+                  >
+                    Confirm check-out
+                  </button>
                   <button type="button" (click)="cancelCheckOut()">Cancel</button>
                 </div>
               </div>

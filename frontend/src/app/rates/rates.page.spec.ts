@@ -110,4 +110,11 @@ describe('RatesPage', () => {
 
     expect(rows(page).length).toBe(3);
   });
+
+  it('names the vehicle type in each input label, for screen readers', () => {
+    const [regular, , ev] = rows(render());
+
+    expect(regular.querySelector('label')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('New rate per hour for Regular');
+    expect(ev.querySelector('label')!.textContent).toContain('for EV');
+  });
 });
