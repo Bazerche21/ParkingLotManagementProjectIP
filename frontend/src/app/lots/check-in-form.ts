@@ -2,9 +2,9 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
-import { normalizePlate, ParkingSession } from '../sessions/session.models';
+import { ParkingSession, toMacedonianPlate } from '../sessions/session.models';
 import { VehicleType } from './lot.models';
 import { LotsService } from './lots.service';
 
@@ -15,8 +15,11 @@ export interface CheckInOption {
   isFull: boolean;
 }
 
-/** Letters, digits, spaces and dashes, as on a licence plate. */
-const PLATE_PATTERN = /^[A-Za-z0-9 -]+$/;
+/** Only Macedonian plates, like "SK 1234 AB" (an empty field is left to `required`). */
+function macedonianPlate(control: AbstractControl<string>): ValidationErrors | null {
+  const value = control.value ?? '';
+  return value.trim() === '' || toMacedonianPlate(value) !== null ? null : { plate: true };
+}
 
 @Component({
   selector: 'app-check-in-form',
@@ -34,7 +37,7 @@ export class CheckInForm {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
-    licensePlate: ['', [Validators.required, Validators.maxLength(15), Validators.pattern(PLATE_PATTERN)]],
+    licensePlate: ['', [Validators.required, macedonianPlate]],
     vehicleType: ['REGULAR' as VehicleType, Validators.required],
   });
 
@@ -51,7 +54,9 @@ export class CheckInForm {
       return;
     }
 
-    const { licensePlate, vehicleType } = this.form.getRawValue();
+    const { vehicleType } = this.form.getRawValue();
+    // Valid here, so never null: sent as "SK 1234 AB" however it was typed.
+    const licensePlate = toMacedonianPlate(this.form.getRawValue().licensePlate)!;
     this.submitting.set(true);
     this.errorMessage.set(null);
     this.lastCheckIn.set(null);
@@ -68,7 +73,7 @@ export class CheckInForm {
           this.form.controls.licensePlate.reset('');
           this.checkedIn.emit(session);
         },
-        error: (error: HttpErrorResponse) => this.errorMessage.set(this.messageFor(error, vehicleType, normalizePlate(licensePlate))),
+        error: (error: HttpErrorResponse) => this.errorMessage.set(this.messageFor(error, vehicleType, licensePlate)),
       });
   }
 
@@ -80,10 +85,7 @@ export class CheckInForm {
     if (control.hasError('required')) {
       return 'Enter the licence plate.';
     }
-    if (control.hasError('maxlength')) {
-      return 'A licence plate has at most 15 characters.';
-    }
-    return 'Use only letters, digits, spaces and dashes.';
+    return 'Use a Macedonian plate, like SK 1234 AB.';
   }
 
   protected labelFor(type: VehicleType): string {

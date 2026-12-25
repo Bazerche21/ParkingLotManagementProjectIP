@@ -1,5 +1,6 @@
 package com.s6121.parkinglot.service;
 
+import com.s6121.parkinglot.exception.BadRequestException;
 import com.s6121.parkinglot.exception.BusinessException;
 import com.s6121.parkinglot.model.dto.request.CheckInRequest;
 import com.s6121.parkinglot.model.dto.request.CreateLotRequest;
@@ -13,7 +14,6 @@ import com.s6121.parkinglot.model.enums.VehicleType;
 import com.s6121.parkinglot.repository.LotCapacityRepository;
 import com.s6121.parkinglot.repository.ParkingLotRepository;
 import com.s6121.parkinglot.repository.ParkingSessionRepository;
-import com.s6121.parkinglot.repository.ParkingSessionSpecifications;
 import com.s6121.parkinglot.exception.NotFoundException;
 
 import org.springframework.stereotype.Service;
@@ -141,8 +141,13 @@ public class ParkingLotService {
         ParkingLot lot = parkingLotRepository.findById(lotId)
                 .orElseThrow(() -> new NotFoundException("Parking lot not found with id: " + lotId));
 
+        // Only Macedonian plates, saved as "SK 1234 AB" however they were typed.
+        String plate = LicensePlates.toMacedonianFormat(request.getLicensePlate());
+        if (plate == null) {
+            throw new BadRequestException("Use a Macedonian licence plate, like SK 1234 AB.");
+        }
+
         // One car cannot be parked twice: refuse a plate that is still checked in, in this lot or any other.
-        String plate = ParkingSessionSpecifications.normalizePlate(request.getLicensePlate());
         if (parkingSessionRepository.countActiveSessionsForPlate(plate) > 0) {
             throw new BusinessException(BusinessException.ALREADY_PARKED,
                     "Vehicle " + plate + " is already parked. Check it out first.");

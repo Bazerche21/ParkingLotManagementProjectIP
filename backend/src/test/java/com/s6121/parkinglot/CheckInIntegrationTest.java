@@ -133,10 +133,30 @@ class CheckInIntegrationTest {
     }
 
     @Test
-    void saysTheLotIsFullWithItsOwnCode() throws Exception {
-        checkIn(lotB, "SK 1 AA").andExpect(status().isCreated());
+    void refusesAPlateThatIsNotMacedonian() throws Exception {
+        for (String plate : new String[] {"00234", "SK 12 AB", "1234 SK"}) {
+            checkIn(lotA, plate)
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.message").value("Use a Macedonian licence plate, like SK 1234 AB."));
+        }
+    }
 
-        checkIn(lotB, "SK 2 BB")
+    @Test
+    void savesDashesAndMissingSpacesAsOnePlate() throws Exception {
+        checkIn(lotA, "sk-1234-ab")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.licensePlate").value("SK 1234 AB"));
+
+        checkIn(lotA, "SK1234AB")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ALREADY_PARKED"));
+    }
+
+    @Test
+    void saysTheLotIsFullWithItsOwnCode() throws Exception {
+        checkIn(lotB, "SK 1111 AA").andExpect(status().isCreated());
+
+        checkIn(lotB, "SK 2222 BB")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("LOT_FULL"));
     }

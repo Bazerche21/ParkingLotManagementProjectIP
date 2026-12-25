@@ -30,6 +30,19 @@ export function normalizePlate(plate: string): string {
   return plate.trim().replace(/\s+/g, ' ').toUpperCase();
 }
 
+/** A Macedonian plate: the city's 2 letters, 3–4 digits and 1–2 letters, like "SK 1234 AB". */
+const MACEDONIAN_PLATE = /^([A-Z]{2})(\d{3,4})([A-Z]{1,2})$/;
+
+/**
+ * The plate written as "SK 1234 AB", whatever spaces, dashes or small letters were typed,
+ * or null when it isn't a Macedonian plate (such as "00234"). The backend has the same rule.
+ * Writing every plate the same way also means "SK1234AB" and "SK 1234 AB" are one car.
+ */
+export function toMacedonianPlate(plate: string): string | null {
+  const match = MACEDONIAN_PLATE.exec(plate.toUpperCase().replace(/[\s-]/g, ''));
+  return match ? `${match[1]} ${match[2]} ${match[3]}` : null;
+}
+
 /** What PATCH /sessions/{id}/check-out expects. */
 export interface CheckOutRequest {
   checkOutAt: string;

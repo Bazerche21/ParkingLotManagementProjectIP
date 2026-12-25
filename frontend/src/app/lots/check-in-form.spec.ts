@@ -67,14 +67,26 @@ describe('CheckInForm', () => {
     expect(page.querySelector('#licence-plate-error')?.textContent).toContain('Enter the licence plate');
   });
 
-  it('rejects characters that are not on a plate', () => {
+  it('refuses a plate that is not Macedonian, like 00234', () => {
     const page = render();
 
-    typePlate(page, 'SK@1234');
+    for (const plate of ['00234', 'SK@1234', 'SK 12 AB', 'SK 12345 AB', '1234 SK']) {
+      typePlate(page, plate);
+      submit(page);
+
+      expect(checkIn).withContext(plate).not.toHaveBeenCalled();
+      expect(page.querySelector('#licence-plate-error')?.textContent).toContain('Use a Macedonian plate, like SK 1234 AB');
+    }
+  });
+
+  it('sends the plate as "SK 1234 AB", however it was typed', () => {
+    checkIn.and.returnValue(of(SESSION));
+    const page = render();
+
+    typePlate(page, 'sk-1234-ab');
     submit(page);
 
-    expect(checkIn).not.toHaveBeenCalled();
-    expect(page.querySelector('#licence-plate-error')?.textContent).toContain('letters, digits');
+    expect(checkIn).toHaveBeenCalledWith(1, 'SK 1234 AB', 'REGULAR');
   });
 
   it('checks the vehicle in, reports it and clears the plate for the next car', () => {
@@ -84,7 +96,7 @@ describe('CheckInForm', () => {
     typePlate(page, 'sk 1234 ab');
     submit(page);
 
-    expect(checkIn).toHaveBeenCalledWith(1, 'sk 1234 ab', 'REGULAR');
+    expect(checkIn).toHaveBeenCalledWith(1, 'SK 1234 AB', 'REGULAR');
     expect(emitted).toEqual([SESSION]);
     expect(page.querySelector('.success')?.textContent).toContain('SK 1234 AB checked in');
     expect(page.querySelector<HTMLInputElement>('#licence-plate')!.value).toBe('');
