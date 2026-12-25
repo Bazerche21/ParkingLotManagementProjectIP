@@ -230,3 +230,32 @@
   versions and break the build.
 - Ran `npm install` in the project folder instead of `frontend` at first.
 - Showing amounts in denars (MKD) and free parking for handicapped spaces are postponed.
+
+## 2026-12-25 — Feedback, shared polling and editing the lot
+
+- I thought I had pushed the revenue commit, but it was only on my laptop. VS Code showed
+  "Commit" instead of "Sync Changes" because of a stray `package-lock.json` in the project
+  folder, left from running `npm install` in the wrong folder. Deleted it and pushed with
+  "Git: Push".
+- The professor's next step for me was my own Dec 15 note: the map page's polling is a
+  copy of the lot page's.
+- Moved the polling into one `OccupancyService`: the numbers, "last updated", the 15 s
+  timer and the `LatestResponseGate`. Each page lists it in its own `providers`, so it
+  stops when the page closes. One service for the whole app (`providedIn: 'root'`) would
+  keep polling after leaving the page, unless it counted the open pages. The page tests
+  passed without changes, which showed nothing changed for the user.
+- Manager form for lots: first I built adding and editing. Then I decided the app is about
+  one real lot (the map and my counts only fit Novo Lisice 1), so I removed "Add lot" and
+  kept "Edit lot". On Dec 15 I renamed the lot with SQL; now a manager can do it in the app.
+- The form loads the cars parked now and does not let a type go below them. The backend
+  checks again, because cars can arrive while the form is open. A duplicate name is shown
+  under the name field.
+- The AI first put the "Edit lot" link inside the `<h1>`, so a screen reader would read
+  "Parking Novo Lisice 1 Edit lot". Moved it next to the heading.
+- The form made the first download 483 kB (the budget is 500 kB), so it loads only when a
+  manager opens it, like the revenue page. Back to 472 kB.
+- Testing it, the login said "Cannot reach the server": `npm start` uses the backend on
+  my laptop (`localhost:8080`), which was not running. `npx ng serve --configuration
+  production` uses the hosted API.
+- The README said the seed data was built from my counts. That was wrong: the counts are
+  shown separately and never became sessions (see Dec 17–20). Fixed the README.
