@@ -101,6 +101,13 @@ address of the app works after a refresh. Render builds the API from `main` with
 The free Netlify plan counts every production deploy, so for part of December I turned
 builds off and deployed in batches (see [DEVLOG.md](./DEVLOG.md)).
 
+**The live site is one step behind the repo.** On December 25 only enough credits were left
+for one more deploy, and a project that uses up its credits is paused until the next month.
+To keep the site online, builds are off: the latest changes (the licence plate check in the
+check-in form, and these notes) are in the repo but not deployed to Netlify. The backend on
+Render is up to date, so the live API already accepts only Macedonian plates. Run the
+frontend locally (see "Running it") to see the newest version.
+
 ## AI tools used
 
 - **GitHub Copilot** helped with the backend at the start: authentication, roles, CORS

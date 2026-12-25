@@ -292,3 +292,12 @@
   new spelling, so I check those out once.
 - The AI couldn't run the backend tests (Maven can't be downloaded in its environment), so
   I ran them on my laptop; they pass.
+- Netlify: the polish deploy left me with 15 credits, enough for exactly one more deploy.
+  Netlify pauses every project of a team that uses up its monthly credits ("Site not
+  available") until the next billing cycle, so a last deploy could take the site offline
+  while it is graded. I turned builds off. Everything after "Keep keyboard focus in place
+  in confirm steps and fix the skip link" (the plate check in the form and these notes) is
+  in the repo but not on Netlify. The backend still updates on Render, so the live API
+  already refuses plates like "00234".
+- I also dropped the idea of a public "free spaces" page for visitors: it could only be
+  shown locally, and the project is complete without it.
