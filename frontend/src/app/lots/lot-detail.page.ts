@@ -3,43 +3,41 @@ import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Subscription, forkJoin, timer } from 'rxjs';
+import { forkJoin } from 'rxjs';
 import { ParkedList } from '../sessions/parked-list';
-import { LatestResponseGate } from '../shared/latest-response-gate';
-import { POLL_INTERVAL_MS } from '../shared/timing';
 import { CheckInForm, CheckInOption } from './check-in-form';
-import { Lot, Occupancy, VEHICLE_TYPES, totalCapacity } from './lot.models';
+import { Lot, VEHICLE_TYPES, totalCapacity } from './lot.models';
 import { LotMapView } from './lot-map-view';
 import { LotsService } from './lots.service';
 import { OccupancyBar } from './occupancy-bar';
+import { OccupancyService } from './occupancy.service';
 
 type LoadState = 'loading' | 'loaded' | 'not-found' | 'error';
 
 /**
  * One lot: its capacities and how many spaces of each type are taken right now.
- * While the page is open, the occupancy is refreshed every POLL_INTERVAL_MS.
+ * While the page is open, OccupancyService keeps the numbers fresh.
  */
 @Component({
   selector: 'app-lot-detail-page',
   imports: [RouterLink, OccupancyBar, DatePipe, CheckInForm, ParkedList, LotMapView],
   templateUrl: './lot-detail.page.html',
   styleUrl: './lot-detail.page.scss',
+  providers: [OccupancyService],
 })
 export class LotDetailPage implements OnInit {
   private readonly lotsService = inject(LotsService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly live = inject(OccupancyService);
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly lot = signal<Lot | null>(null);
-  protected readonly occupancy = signal<Occupancy | null>(null);
-  protected readonly lastUpdated = signal<Date | null>(null);
-  protected readonly refreshFailed = signal(false);
+  protected readonly occupancy = this.live.occupancy;
+  protected readonly lastUpdated = this.live.lastUpdated;
+  protected readonly refreshFailed = this.live.refreshFailed;
 
   private readonly parkedList = viewChild(ParkedList);
-  private readonly gate = new LatestResponseGate();
-  private lotId = 0;
-  private polling: Subscription | null = null;
 
   /** One row per vehicle type, ready for the template. */
   protected readonly rows = computed(() => {
@@ -86,19 +84,14 @@ export class LotDetailPage implements OnInit {
       return;
     }
 
-    this.lotId = id;
     this.state.set('loading');
-    const requestNumber = this.gate.start();
     forkJoin({ lot: this.lotsService.getLot(id), occupancy: this.lotsService.getOccupancy(id) })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ lot, occupancy }) => {
           this.lot.set(lot);
-          if (this.gate.accept(requestNumber)) {
-            this.showOccupancy(occupancy);
-          }
+          this.live.watch(id, occupancy, () => this.parkedList()?.reload());
           this.state.set('loaded');
-          this.startPolling();
         },
         error: (error: HttpErrorResponse) => {
           this.state.set(error.status === 404 ? 'not-found' : 'error');
@@ -106,46 +99,14 @@ export class LotDetailPage implements OnInit {
       });
   }
 
-  /** Asks for fresh numbers. Only an answer newer than the one on screen is shown. */
+  /** Fresh occupancy numbers only (used after a check-out). */
   protected refreshOccupancy(): void {
-    const requestNumber = this.gate.start();
-    this.lotsService
-      .getOccupancy(this.lotId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (occupancy) => {
-          if (this.gate.accept(requestNumber)) {
-            this.showOccupancy(occupancy);
-          }
-        },
-        error: () => {
-          // Keep the last numbers on screen; the next poll tries again.
-          if (this.gate.accept(requestNumber)) {
-            this.refreshFailed.set(true);
-          }
-        },
-      });
+    this.live.refresh();
   }
 
-  private startPolling(): void {
-    if (this.polling) {
-      return;
-    }
-    // Stops by itself when the page is closed.
-    this.polling = timer(POLL_INTERVAL_MS, POLL_INTERVAL_MS)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.refresh());
-  }
-
-  /** Fresh occupancy numbers and a fresh list of parked cars (on every poll and after a check-in). */
+  /** Fresh occupancy numbers and a fresh list of parked cars (after a check-in). */
   protected refresh(): void {
-    this.refreshOccupancy();
+    this.live.refresh();
     this.parkedList()?.reload();
-  }
-
-  private showOccupancy(occupancy: Occupancy): void {
-    this.occupancy.set(occupancy);
-    this.lastUpdated.set(new Date());
-    this.refreshFailed.set(false);
   }
 }
