@@ -1,0 +1,94 @@
+<p class="back"><a [routerLink]="['/lots', lotId()]">← Back to the lot</a></p>
+
+@switch (state()) {
+  @case ('loading') {
+    <p class="state" role="status">Loading the lot…</p>
+  }
+  @case ('not-found') {
+    <div class="state" role="alert">
+      <h1>Lot not found</h1>
+      <p>This parking lot does not exist or has been removed.</p>
+    </div>
+  }
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>The lot could not be loaded. Please try again.</p>
+      <button type="button" class="secondary" (click)="load()">Try again</button>
+    </div>
+  }
+  @case ('loaded') {
+    <section aria-labelledby="form-title">
+      <header class="page-head">
+        <h1 id="form-title">Edit {{ originalName() }}</h1>
+        <p class="subtitle">Change the name or the number of spaces. A type cannot go below the cars parked in it now.</p>
+      </header>
+
+      <form class="card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        @if (formError(); as error) {
+          <p class="message error" role="alert">{{ error }}</p>
+        }
+
+        <div class="field">
+          <label for="lot-name">Name</label>
+          <input
+            id="lot-name"
+            type="text"
+            formControlName="name"
+            maxlength="100"
+            autocomplete="off"
+            [attr.aria-invalid]="nameError() !== null"
+            [attr.aria-describedby]="nameError() ? 'lot-name-error' : null"
+          />
+          @if (nameError(); as error) {
+            <p class="form-error" id="lot-name-error">{{ error }}</p>
+          }
+        </div>
+
+        <fieldset [attr.aria-describedby]="noSpacesError() ? 'no-spaces-error' : null">
+          <legend>Spaces</legend>
+          <div class="capacities">
+            @for (item of capacityFields; track item.type) {
+              <div class="field">
+                <label [for]="'capacity-' + item.type">
+                  <span [class]="'type-pill ' + item.type.toLowerCase()">{{ item.label }}</span>
+                </label>
+                <input
+                  [id]="'capacity-' + item.type"
+                  type="number"
+                  inputmode="numeric"
+                  step="1"
+                  [min]="parkedOf(item.type)"
+                  [max]="maxSpaces"
+                  [formControlName]="item.field"
+                  [attr.aria-invalid]="capacityError(item.type) !== null"
+                  [attr.aria-describedby]="
+                    capacityError(item.type)
+                      ? 'capacity-error-' + item.type
+                      : parkedOf(item.type) > 0
+                        ? 'capacity-hint-' + item.type
+                        : null
+                  "
+                />
+                @if (capacityError(item.type); as error) {
+                  <p class="form-error" [id]="'capacity-error-' + item.type">{{ error }}</p>
+                } @else if (parkedOf(item.type) > 0) {
+                  <p class="hint" [id]="'capacity-hint-' + item.type">{{ parkedOf(item.type) }} parked now</p>
+                }
+              </div>
+            }
+          </div>
+          @if (noSpacesError()) {
+            <p class="form-error" id="no-spaces-error">A lot needs at least one space.</p>
+          }
+        </fieldset>
+
+        <div class="actions">
+          <button type="submit" class="primary" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : 'Save changes' }}
+          </button>
+          <a class="cancel" [routerLink]="['/lots', lotId()]">Cancel</a>
+        </div>
+      </form>
+    </section>
+  }
+}

@@ -1,6 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { AuthService } from '../auth/auth.service';
+import { UserRole } from '../auth/auth.models';
 import { RatesService } from '../rates/rates.service';
 import { ParkedList } from '../sessions/parked-list';
 import { ParkingSession } from '../sessions/session.models';
@@ -27,11 +29,12 @@ describe('LotDetailPage', () => {
   let getOccupancy: jasmine.Spy<(id: number) => Observable<Occupancy>>;
   let getParkedSessions: jasmine.Spy<(lotId: number) => Observable<ParkingSession[]>>;
 
-  function render(id: string): HTMLElement {
+  function render(id: string, role: UserRole = 'ATTENDANT'): HTMLElement {
     TestBed.configureTestingModule({
       imports: [LotDetailPage],
       providers: [
         provideRouter([]),
+        { provide: AuthService, useValue: { hasRole: (...roles: UserRole[]) => roles.includes(role) } },
         { provide: LotsService, useValue: { getLot, getOccupancy } },
         { provide: SessionsService, useValue: { getParkedSessions, checkOut: jasmine.createSpy('checkOut') } },
         { provide: RatesService, useValue: { getRates: () => of([]) } },
@@ -203,5 +206,18 @@ describe('LotDetailPage', () => {
     fixture.detectChanges();
 
     expect(page.querySelector('h1')?.textContent).toContain('Parking Novo Lisice 1');
+  });
+
+  it('shows "Edit lot" to managers only', () => {
+    getLot.and.returnValue(of(NOVO_LISICE));
+    getOccupancy.and.returnValue(of({ REGULAR: 0, HANDICAPPED: 0, EV: 0 }));
+
+    expect(render('1', 'ATTENDANT').querySelector('.edit-lot')).toBeNull();
+    fixture.destroy();
+
+    TestBed.resetTestingModule();
+    const link = render('1', 'MANAGER').querySelector('.edit-lot');
+    expect(link?.getAttribute('href')).toBe('/lots/1/edit');
+    fixture.destroy();
   });
 });

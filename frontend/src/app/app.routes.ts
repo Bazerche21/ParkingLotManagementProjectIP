@@ -18,6 +18,14 @@ export const routes: Routes = [
   },
   { path: '', component: LotListPage, canActivate: [authGuard], title: 'Parking lots · Parking Dashboard' },
   {
+    path: 'lots/:id/edit',
+    // For managers only, so it loads when a manager opens it, like the revenue page,
+    // and stays out of everyone's first download.
+    loadComponent: () => import('./lots/lot-form.page').then((m) => m.LotFormPage),
+    canActivate: [roleGuard('MANAGER')],
+    title: 'Edit lot · Parking Dashboard',
+  },
+  {
     path: 'lots/:id',
     component: LotDetailPage,
     canActivate: [authGuard],

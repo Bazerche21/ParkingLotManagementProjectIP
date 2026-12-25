@@ -59,4 +59,21 @@ describe('LotsService', () => {
     request.flush({});
     http.verify();
   });
+
+  it('changes a lot with PUT', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const service = TestBed.inject(LotsService);
+    const body = { name: 'Parking Karpos', regularCapacity: 40, handicappedCapacity: 2, evCapacity: 0 };
+
+    service.updateLot(3, body).subscribe();
+
+    const update = http.expectOne(`${environment.apiUrl}/lots/3`);
+    expect(update.request.method).toBe('PUT');
+    expect(update.request.body).toEqual(body);
+    update.flush({ id: 3, ...body });
+    http.verify();
+  });
 });

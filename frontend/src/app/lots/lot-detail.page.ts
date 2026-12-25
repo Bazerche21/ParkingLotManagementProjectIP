@@ -4,6 +4,7 @@ import { Component, DestroyRef, OnInit, computed, inject, signal, viewChild } fr
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { AuthService } from '../auth/auth.service';
 import { ParkedList } from '../sessions/parked-list';
 import { CheckInForm, CheckInOption } from './check-in-form';
 import { Lot, VEHICLE_TYPES, totalCapacity } from './lot.models';
@@ -30,6 +31,10 @@ export class LotDetailPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly live = inject(OccupancyService);
+  private readonly auth = inject(AuthService);
+
+  /** Only managers can edit a lot; the backend checks the role again. */
+  protected readonly isManager = computed(() => this.auth.hasRole('MANAGER'));
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly lot = signal<Lot | null>(null);

@@ -7,6 +7,14 @@ export interface Lot {
   evCapacity: number | null;
 }
 
+/** What POST /lots and PUT /lots/{id} take: a name and the spaces per vehicle type. */
+export interface LotRequest {
+  name: string;
+  regularCapacity: number;
+  handicappedCapacity: number;
+  evCapacity: number;
+}
+
 export function totalCapacity(lot: Lot): number {
   return (lot.regularCapacity ?? 0) + (lot.handicappedCapacity ?? 0) + (lot.evCapacity ?? 0);
 }

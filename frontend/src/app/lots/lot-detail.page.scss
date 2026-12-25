@@ -11,6 +11,24 @@
   text-decoration: underline;
 }
 
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.edit-lot {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.edit-lot:hover {
+  text-decoration: underline;
+}
+
 .title-row {
   display: flex;
   flex-wrap: wrap;

@@ -20,7 +20,12 @@
     @if (lot(); as lot) {
       <section aria-labelledby="lot-title">
         <div class="title-row">
-          <h1 id="lot-title">{{ lot.name }}</h1>
+          <div class="title">
+            <h1 id="lot-title">{{ lot.name }}</h1>
+            @if (isManager()) {
+              <a class="edit-lot" [routerLink]="['/lots', lot.id, 'edit']">Edit lot</a>
+            }
+          </div>
           <p class="updated">
             @if (lastUpdated(); as updated) {
               <span class="live-dot" [class.stale]="refreshFailed()" aria-hidden="true"></span>
