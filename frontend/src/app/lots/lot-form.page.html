@@ -2,7 +2,7 @@
 
 @switch (state()) {
   @case ('loading') {
-    <p class="state" role="status">Loading the lot…</p>
+    <app-loading class="state" text="Loading the lot…" />
   }
   @case ('not-found') {
     <div class="state" role="alert">

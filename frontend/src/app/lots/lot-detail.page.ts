@@ -12,6 +12,7 @@ import { LotMapView } from './lot-map-view';
 import { LotsService } from './lots.service';
 import { OccupancyBar } from './occupancy-bar';
 import { OccupancyService } from './occupancy.service';
+import { LoadingMessage } from '../shared/loading-message';
 
 type LoadState = 'loading' | 'loaded' | 'not-found' | 'error';
 
@@ -21,7 +22,7 @@ type LoadState = 'loading' | 'loaded' | 'not-found' | 'error';
  */
 @Component({
   selector: 'app-lot-detail-page',
-  imports: [RouterLink, OccupancyBar, DatePipe, CheckInForm, ParkedList, LotMapView],
+  imports: [RouterLink, OccupancyBar, DatePipe, CheckInForm, ParkedList, LotMapView, LoadingMessage],
   templateUrl: './lot-detail.page.html',
   styleUrl: './lot-detail.page.scss',
   providers: [OccupancyService],

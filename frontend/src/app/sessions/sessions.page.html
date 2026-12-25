@@ -55,7 +55,7 @@
   <div class="panel">
     @switch (state()) {
       @case ('loading') {
-        <p class="muted" role="status">Loading sessions…</p>
+        <app-loading class="muted" text="Loading sessions…" />
       }
       @case ('error') {
         <div role="alert">

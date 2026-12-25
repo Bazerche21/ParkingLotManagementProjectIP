@@ -7,6 +7,7 @@ import { finalize } from 'rxjs';
 import { VEHICLE_TYPES, VehicleType } from '../lots/lot.models';
 import { DEFAULT_HOURLY_RATE, MAX_HOURLY_RATE, Rate, previewFee } from './rate.models';
 import { RatesService } from './rates.service';
+import { LoadingMessage } from '../shared/loading-message';
 
 type LoadState = 'loading' | 'loaded' | 'error';
 
@@ -29,7 +30,7 @@ const MONEY = /^\d+(\.\d{1,2})?$/;
  */
 @Component({
   selector: 'app-rates-page',
-  imports: [ReactiveFormsModule, DecimalPipe],
+  imports: [ReactiveFormsModule, DecimalPipe, LoadingMessage],
   templateUrl: './rates.page.html',
   styleUrl: './rates.page.scss',
 })

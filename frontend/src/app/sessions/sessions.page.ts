@@ -15,6 +15,7 @@ import {
 } from './session-filters';
 import { ParkingSession, SessionStatus, formatDuration } from './session.models';
 import { Page, SessionsService } from './sessions.service';
+import { LoadingMessage } from '../shared/loading-message';
 
 /** Sessions shown per page. */
 export const SESSIONS_PAGE_SIZE = 20;
@@ -31,7 +32,7 @@ type Result = { ok: true; page: Page<ParkingSession> } | { ok: false };
  */
 @Component({
   selector: 'app-sessions-page',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, DecimalPipe],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, DecimalPipe, LoadingMessage],
   templateUrl: './sessions.page.html',
   styleUrl: './sessions.page.scss',
 })

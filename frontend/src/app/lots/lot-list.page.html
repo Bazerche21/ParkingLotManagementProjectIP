@@ -6,12 +6,7 @@
 
   @switch (state()) {
     @case ('loading') {
-      <div class="state" role="status">
-        <p>Loading lots…</p>
-        @if (serverIsSlow()) {
-          <p class="hint">Waking up the server. This can take up to a minute.</p>
-        }
-      </div>
+      <app-loading class="state" text="Loading lots…" />
     }
     @case ('error') {
       <div class="state" role="alert">

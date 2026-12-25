@@ -6,7 +6,7 @@
 
   @switch (state()) {
     @case ('loading') {
-      <p class="state" role="status">Loading the rates…</p>
+      <app-loading class="state" text="Loading the rates…" />
     }
     @case ('error') {
       <div class="state" role="alert">

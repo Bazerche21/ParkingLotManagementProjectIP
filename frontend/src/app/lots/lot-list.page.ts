@@ -1,14 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, finalize, forkJoin, map, of } from 'rxjs';
+import { catchError, forkJoin, map, of } from 'rxjs';
 import { RecentActivity } from '../sessions/recent-activity';
 import { ParkingSession } from '../sessions/session.models';
 import { SessionsService } from '../sessions/sessions.service';
-import { SLOW_SERVER_AFTER_MS } from '../shared/timing';
 import { Lot, Occupancy, totalCapacity } from './lot.models';
 import { LotOverview } from './lot-overview';
 import { LotsService } from './lots.service';
+import { LoadingMessage } from '../shared/loading-message';
 
 type LoadState = 'loading' | 'loaded' | 'error';
 
@@ -29,7 +29,7 @@ export function startOfDay(now: Date): Date {
  */
 @Component({
   selector: 'app-lot-list-page',
-  imports: [LotOverview, RecentActivity],
+  imports: [LotOverview, RecentActivity, LoadingMessage],
   templateUrl: './lot-list.page.html',
   styleUrl: './lot-list.page.scss',
 })
@@ -40,7 +40,6 @@ export class LotListPage implements OnInit {
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly lots = signal<Lot[]>([]);
-  protected readonly serverIsSlow = signal(false);
   protected readonly errorMessage = signal('');
   /** Cars parked now per lot id and type; a lot is missing while its numbers are unknown. */
   protected readonly occupancy = signal<Record<number, Occupancy>>({});
@@ -66,15 +65,9 @@ export class LotListPage implements OnInit {
 
   protected load(): void {
     this.state.set('loading');
-    this.serverIsSlow.set(false);
-    const slowTimer = setTimeout(() => this.serverIsSlow.set(true), SLOW_SERVER_AFTER_MS);
-
     this.lotsService
       .getLots()
-      .pipe(
-        finalize(() => clearTimeout(slowTimer)),
-        takeUntilDestroyed(this.destroyRef),
-      )
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (lots) => {
           this.lots.set(lots);

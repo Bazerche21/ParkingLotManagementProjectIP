@@ -9,6 +9,7 @@ import { Lot } from '../lots/lot.models';
 import { LotsService } from '../lots/lots.service';
 import { DailyRevenue, lastDays, shortDay, summarize } from './report.models';
 import { ReportsService } from './reports.service';
+import { LoadingMessage } from '../shared/loading-message';
 
 /** The periods the page offers, in days. */
 export const REPORT_PERIODS = [7, 30, 90] as const;
@@ -23,7 +24,7 @@ type LoadState = 'loading' | 'loaded' | 'error';
  */
 @Component({
   selector: 'app-reports-page',
-  imports: [BaseChartDirective, DecimalPipe],
+  imports: [BaseChartDirective, DecimalPipe, LoadingMessage],
   // Only the parts of Chart.js a bar chart needs, registered here so they load with this page.
   providers: [provideCharts({ registerables: [BarController, BarElement, CategoryScale, LinearScale, Tooltip] })],
   templateUrl: './reports.page.html',

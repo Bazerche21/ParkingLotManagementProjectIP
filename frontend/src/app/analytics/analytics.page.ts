@@ -14,6 +14,7 @@ import { isCountedLot } from './observed-counts';
 import { OBSERVED_COUNTS } from './observed-counts.data';
 import { ObservedCountsCard } from './observed-counts-card';
 import { WEEKDAY_NAMES, formatSkopjeClock, toSkopjeTime } from './skopje-time';
+import { LoadingMessage } from '../shared/loading-message';
 
 /** The periods the page offers, in weeks. */
 export const PERIODS = [4, 8, 12] as const;
@@ -39,7 +40,7 @@ interface Loaded {
  */
 @Component({
   selector: 'app-analytics-page',
-  imports: [HeatmapGrid, ObservedCountsCard],
+  imports: [HeatmapGrid, ObservedCountsCard, LoadingMessage],
   templateUrl: './analytics.page.html',
   styleUrl: './analytics.page.scss',
 })

@@ -11,6 +11,7 @@ import { Rate, previewFee } from '../rates/rate.models';
 import { RatesService } from '../rates/rates.service';
 import { ParkingSession, formatDuration } from './session.models';
 import { SessionsService } from './sessions.service';
+import { LoadingMessage } from '../shared/loading-message';
 
 type LoadState = 'loading' | 'loaded' | 'not-found' | 'error';
 
@@ -21,7 +22,7 @@ type LoadState = 'loading' | 'loaded' | 'not-found' | 'error';
  */
 @Component({
   selector: 'app-session-detail-page',
-  imports: [RouterLink, DatePipe, DecimalPipe],
+  imports: [RouterLink, DatePipe, DecimalPipe, LoadingMessage],
   templateUrl: './session-detail.page.html',
   styleUrl: './session-detail.page.scss',
 })

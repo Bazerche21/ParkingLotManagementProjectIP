@@ -15,6 +15,7 @@ import { NoticeService } from '../notice/notice.service';
 import { Lot, LotRequest, Occupancy, VEHICLE_TYPES, VehicleType } from './lot.models';
 import { IN_A_SENTENCE, LotSaveError, MAX_SPACES, lotSaveError } from './lot-form';
 import { LotsService } from './lots.service';
+import { LoadingMessage } from '../shared/loading-message';
 
 type LoadState = 'loading' | 'loaded' | 'not-found' | 'error';
 type CapacityField = 'regularCapacity' | 'handicappedCapacity' | 'evCapacity';
@@ -43,7 +44,7 @@ function atLeastOneSpace(group: AbstractControl): ValidationErrors | null {
  */
 @Component({
   selector: 'app-lot-form-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, LoadingMessage],
   templateUrl: './lot-form.page.html',
   styleUrl: './lot-form.page.scss',
 })

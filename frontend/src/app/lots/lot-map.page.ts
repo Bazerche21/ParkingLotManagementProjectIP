@@ -8,6 +8,7 @@ import { LotMapView } from './lot-map-view';
 import { Lot, totalCapacity } from './lot.models';
 import { LotsService } from './lots.service';
 import { OccupancyService } from './occupancy.service';
+import { LoadingMessage } from '../shared/loading-message';
 
 type LoadState = 'loading' | 'loaded' | 'not-found' | 'error';
 
@@ -17,14 +18,14 @@ type LoadState = 'loading' | 'loaded' | 'not-found' | 'error';
  */
 @Component({
   selector: 'app-lot-map-page',
-  imports: [RouterLink, DatePipe, LotMapView],
+  imports: [RouterLink, DatePipe, LotMapView, LoadingMessage],
   providers: [OccupancyService],
   template: `
     <p class="back"><a [routerLink]="['/lots', lotId]">← Back to the lot</a></p>
 
     @switch (state()) {
       @case ('loading') {
-        <p class="state" role="status">Loading the map…</p>
+        <app-loading class="state" text="Loading the map…" />
       }
       @case ('not-found') {
         <div class="state" role="alert">
