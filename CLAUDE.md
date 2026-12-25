@@ -27,10 +27,12 @@ Auth: `POST /auth/login` → JWT; send `Authorization: Bearer <token>`. Roles:
 - **ATTENDANT**: `GET /lots`, `GET /lots/{id}`, `GET /lots/{id}/occupancy`,
   `POST /lots/{id}/check-in`, `GET /sessions` (filters + pagination), `GET /sessions/{id}`,
   `PATCH /sessions/{id}/check-out`, `GET /rates` (for the checkout fee preview)
-- **MANAGER**: everything above, plus `POST /lots`, `POST /rates`,
+- **MANAGER**: everything above, plus `POST /lots`, `PUT /lots/{id}`, `POST /rates`,
   `GET /reports/daily-revenue`, `GET /audit-logs`, `DELETE /sessions/{id}`
 
-Vehicle types: `REGULAR`, `HANDICAPPED`, `EV`. Session status: `ACTIVE` / closed.
+Vehicle types: `REGULAR`, `HANDICAPPED`, `EV`. Session status: `ACTIVE` / `CLOSED`.
+Licence plates: Macedonian only (`SK 1234 AB`: 2 letters, 3–4 digits, 1–2 letters), checked
+in the frontend and the backend and saved in that form.
 `GET /health` is public. Free Render instances sleep, so the first request can take 30–60 s.
 
 ## Frontend architecture

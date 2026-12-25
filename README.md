@@ -41,8 +41,10 @@ sessions: the sessions come only from cars checked in and out in the app.
 - **Start page.** The lot with a map preview, check-ins today and the latest check-ins and
   check-outs.
 - **Lot page.** Live occupancy per vehicle type, refreshed every 15 seconds and right after
-  a check-in or check-out. An older answer never replaces a newer one. Check-in refuses a
-  full vehicle type and a plate that is already parked. Check-out shows the fee first.
+  a check-in or check-out. An older answer never replaces a newer one. Check-in accepts
+  only Macedonian plates (like SK 1234 AB, saved the same way however they are typed) and
+  refuses a full vehicle type and a plate that is already parked. Check-out shows the fee
+  first.
 - **Lot map.** A full-page map of the lot's real layout. It shows how many spaces of each
   type are taken, not which ones, because the app does not record exact spaces.
 - **Sessions.** Filter by lot, vehicle type, status, dates and plate, 20 per page. The
@@ -56,6 +58,10 @@ sessions: the sessions come only from cars checked in and out in the app.
 - **Edit the lot** (managers). Name and spaces per type; a type cannot go below the cars
   parked in it now.
 - Every page has loading, empty and error states, including "waking up the server".
+- **Keyboard and screen readers.** A skip link, a visible focus outline, labelled inputs
+  and status messages. In the check-out and delete steps focus moves to the buttons that
+  appear, and Escape closes the step.
+- **Phones.** The menu wraps onto its own row, and the full-page map turns sideways.
 
 ## How it is built
 
@@ -101,9 +107,9 @@ builds off and deployed in batches (see [DEVLOG.md](./DEVLOG.md)).
   and deployment.
 - **Claude Code** has been used since December 3. It helped me plan the steps and wrote
   the code for them: the frontend, later backend changes (refusing a plate that is
-  already parked, daily revenue by Skopje day, editing a lot) and reorganising the
-  backend's commit history. I decided what to build and in which order, set up and fixed
-  the hosting, made the counts at the lot, and reviewed and tested each step before
-  committing. Its instructions are in [CLAUDE.md](./CLAUDE.md).
+  already parked, accepting only Macedonian plates, daily revenue by Skopje day, editing
+  a lot) and reorganising the backend's commit history. I decided what to build and in
+  which order, set up and fixed the hosting, made the counts at the lot, and reviewed and
+  tested each step before committing. Its instructions are in [CLAUDE.md](./CLAUDE.md).
 
 How each tool was used, including its mistakes, is recorded in [DEVLOG.md](./DEVLOG.md).

@@ -259,3 +259,36 @@
   production` uses the hosted API.
 - The README said the seed data was built from my counts. That was wrong: the counts are
   shown separately and never became sessions (see Dec 17–20). Fixed the README.
+
+## 2026-12-25 (evening) — Polish and licence plates
+
+- On a phone the menu ran off the right edge at "Revenue". The links now get their own
+  row and wrap. I did not add a ☰ menu, which is more code (opening, closing, focus) for
+  five links, or sideways scrolling, where nobody sees the hidden links.
+- "Waking up the server" was only on the login and start pages. Opening `/sessions`
+  directly after the server had slept showed "Loading…" for up to a minute with no
+  explanation. Now one small `LoadingMessage` component shows the hint after 5 seconds on
+  every page that loads data, and the start page lost its own timer. I did not copy the
+  timer into each page, the same kind of copy as the polling.
+- Keyboard check: I went through every page with Tab only. The order and the focus
+  outline were fine, but it found two bugs the unit tests missed, because they click
+  buttons directly:
+  - "Skip to main content" (`href="#main"`) took me to the start page: the router read
+    `#main` as an address. The link now moves focus to the page content itself.
+  - After "Check out" or "Delete session" the button disappears, and focus fell back to
+    the page. Now focus goes to "Confirm check-out" (which reads out the fee) or, for
+    deleting, to "Cancel", the safe choice. Escape closes the step and goes back to the
+    button.
+- The three rate inputs were all labelled "New rate per hour"; for screen readers they
+  now say which type ("for Regular").
+- The AI wrote a test with the status `COMPLETED`; TypeScript caught it, because the real
+  name is `CLOSED`.
+- Licence plates: "00234" could be checked in. I decided to accept only Macedonian plates:
+  2 letters, 3–4 digits and 1–2 letters, like SK 1234 AB. The backend has the same rule
+  (400), so the API can't skip it. Plates are saved as "SK 1234 AB" however they are
+  typed, so "SK1234AB" and "SK 1234 AB" are one car for the "already parked" check.
+- Limits: foreign cars can't be checked in, and the city letters aren't checked against a
+  list. A car parked before this with a plate typed without spaces isn't matched with the
+  new spelling, so I check those out once.
+- The AI couldn't run the backend tests (Maven can't be downloaded in its environment), so
+  I ran them on my laptop; they pass.
